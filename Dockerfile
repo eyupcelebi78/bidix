@@ -1,5 +1,7 @@
 FROM mcr.microsoft.com/playwright:v1.57.0-noble
 
+RUN apt-get update && apt-get install -y --no-install-recommends tini && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY package*.json ./
@@ -19,4 +21,6 @@ RUN npm run build
 
 EXPOSE 3000
 
-CMD ["npm", "start"]
+# tini PID 1 olur ve ölen Chromium süreçlerini temizler (zombi birikmesini önler)
+ENTRYPOINT ["/usr/bin/tini", "--"]
+CMD ["npx", "next", "start"]

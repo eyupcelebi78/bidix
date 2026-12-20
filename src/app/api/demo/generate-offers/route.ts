@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateTemplate, QuoteData } from '@/lib/pdf-templates'
+import { getBrowser, renderPdf } from '@/lib/pdf-browser'
 
 interface DemoItem {
   name: string
@@ -53,12 +54,9 @@ export async function POST(request: NextRequest) {
 
     const supabase = await createClient()
     
-    let browser
+    // Tarayıcının açılabildiğini baştan kontrol et
     try {
-      const { chromium } = await import('playwright')
-      browser = await chromium.launch({
-        args: ['--no-sandbox', '--disable-setuid-sandbox'],
-      })
+      await getBrowser()
     } catch (launchError) {
       console.error('Browser launch error:', launchError)
       throw new Error('PDF oluşturucu başlatılamadı. Lütfen daha sonra tekrar deneyin.')
@@ -131,16 +129,7 @@ export async function POST(request: NextRequest) {
       // Generate PDF
       let pdfBuffer: Buffer
       try {
-        const page = await browser.newPage()
-        await page.setContent(html, { waitUntil: 'networkidle' })
-
-        pdfBuffer = await page.pdf({
-          format: 'A4',
-          printBackground: true,
-          margin: { top: '0', right: '0', bottom: '0', left: '0' },
-        })
-
-        await page.close()
+        pdfBuffer = await renderPdf(html, 'networkidle')
       } catch (pdfError) {
         console.error('PDF generation error:', pdfError)
         continue // Skip this offer and try next one
@@ -180,8 +169,6 @@ export async function POST(request: NextRequest) {
         previewUrl: publicUrl, // Same URL for preview
       })
     }
-
-    await browser.close()
 
     // Track demo offer generation count in database
     try {

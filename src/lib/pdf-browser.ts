@@ -1,0 +1,66 @@
+import type { Browser } from 'playwright'
+
+// Tek bir Chromium süreci açık tutulur ve tüm PDF istekleri onu paylaşır.
+// Her istek için yeni tarayıcı açmak hem yavaş hem de (kapanmayan/zombi
+// süreçler yüzünden) konteynerin süreç limitini doldurup Chromium'un
+// açılışta SIGTRAP ile çökmesine yol açıyordu.
+let browserPromise: Promise<Browser> | null = null
+
+async function launch(): Promise<Browser> {
+  const { chromium } = await import('playwright')
+  const browser = await chromium.launch({
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
+  })
+  browser.on('disconnected', () => {
+    browserPromise = null
+  })
+  return browser
+}
+
+export async function getBrowser(): Promise<Browser> {
+  if (browserPromise) {
+    try {
+      const b = await browserPromise
+      if (b.isConnected()) return b
+    } catch {
+      // önceki açılış başarısız olduysa yeniden dene
+    }
+  }
+  browserPromise = launch()
+  try {
+    return await browserPromise
+  } catch (err) {
+    browserPromise = null
+    throw err
+  }
+}
+
+type WaitUntil = 'load' | 'domcontentloaded' | 'networkidle'
+
+export async function renderPdf(html: string, waitUntil: WaitUntil = 'load'): Promise<Buffer> {
+  const browser = await getBrowser()
+  const context = await browser.newContext()
+  try {
+    const page = await context.newPage()
+    await page.setContent(html, { waitUntil, timeout: 30_000 })
+    await page.evaluate(async () => {
+      const images = Array.from(document.images)
+      await Promise.all(
+        images.map((img) => {
+          if (img.complete) return Promise.resolve()
+          return new Promise<void>((resolve) => {
+            img.addEventListener('load', () => resolve(), { once: true })
+            img.addEventListener('error', () => resolve(), { once: true })
+          })
+        }),
+      )
+    })
+    return await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      margin: { top: '0', right: '0', bottom: '0', left: '0' },
+    })
+  } finally {
+    await context.close().catch(() => {})
+  }
+}
