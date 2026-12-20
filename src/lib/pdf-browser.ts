@@ -41,10 +41,39 @@ export async function getBrowser(): Promise<Browser> {
 
 type WaitUntil = 'load' | 'domcontentloaded' | 'networkidle'
 
+// PDF sayfası yalnızca bu adreslere bağlanabilir. Şablonlara kullanıcı
+// girdisi girdiği için sunucudaki Chromium'un iç ağa ya da başka yerlere
+// istek atması (SSRF) engellenir.
+const ALLOWED_HOSTS = new Set(
+  ['fonts.googleapis.com', 'fonts.gstatic.com', hostOf(process.env.NEXT_PUBLIC_SUPABASE_URL)].filter(Boolean),
+)
+
+function hostOf(url?: string) {
+  try {
+    return url ? new URL(url).hostname : ''
+  } catch {
+    return ''
+  }
+}
+
+function isAllowedRequest(url: string) {
+  if (url.startsWith('data:') || url === 'about:blank') return true
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && ALLOWED_HOSTS.has(u.hostname)
+  } catch {
+    return false
+  }
+}
+
 export async function renderPdf(html: string, waitUntil: WaitUntil = 'load'): Promise<Buffer> {
   const browser = await getBrowser()
-  const context = await browser.newContext()
+  // Şablonlar script kullanmaz; sayfa JS'i kapalı (bizim evaluate'imiz yine çalışır)
+  const context = await browser.newContext({ javaScriptEnabled: false })
   try {
+    await context.route('**/*', (route) =>
+      isAllowedRequest(route.request().url()) ? route.continue() : route.abort('blockedbyclient'),
+    )
     const page = await context.newPage()
     await page.setContent(html, { waitUntil, timeout: 30_000 })
     await page.evaluate(async () => {

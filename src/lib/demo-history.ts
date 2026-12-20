@@ -84,3 +84,27 @@ export function purgeExpiredDemoData(supabase: SupabaseClient) {
     }
   })()
 }
+
+/** Railway gerçek istemci IP'sini X-Real-IP ile iletir; yerelde yoktur. */
+export function clientIp(request: NextRequest): string {
+  const real = request.headers.get('x-real-ip')?.trim()
+  if (real) return real
+  const fwd = request.headers.get('x-forwarded-for')
+  // Zincirin sonundaki, bize en yakın vekilin eklediği adres (istemci başını sahteleyebilir)
+  return fwd?.split(',').pop()?.trim() || 'unknown'
+}
+
+/** Sınır ve kayıt fonksiyonlarını yalnızca sunucunun çağırabilmesi için anahtar */
+export function demoServerSecret(): string | null {
+  const s = process.env.DEMO_SERVER_SECRET
+  return s && s.length >= 32 ? s : null
+}
+
+export function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}

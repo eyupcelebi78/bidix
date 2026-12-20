@@ -4,7 +4,10 @@ import { generateTemplate, QuoteData } from '@/lib/pdf-templates'
 import { getBrowser, renderPdf } from '@/lib/pdf-browser'
 import { randomUUID } from 'crypto'
 import {
+  clientIp,
   DEMO_PDF_FOLDER,
+  demoServerSecret,
+  escapeHtml,
   newVisitorToken,
   purgeExpiredDemoData,
   readVisitorToken,
@@ -28,21 +31,80 @@ interface DemoRequest {
   items: DemoItem[]
 }
 
+// ── Sınırlar ──────────────────────────────────────────────────────────────
+const MAX_BODY_BYTES = 4 * 1024 * 1024
+const MAX_ITEMS = 50
+const MAX_TEXT = 200
+const MAX_STAMP_CHARS = 2_900_000 // ~2 MB görselin base64 hali
+const STAMP_RE = /^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/
+// Aynı anda en fazla bu kadar demo üretimi (her biri Chromium'da PDF basar)
+const MAX_CONCURRENT = 3
+let active = 0
+
+const LIMIT_MESSAGES: Record<string, string> = {
+  visitor: 'Bugünlük ücretsiz deneme hakların doldu. Ücretsiz hesapla sınırsız teklif hazırlayabilirsin.',
+  ip: 'Bu ağdan bugün çok fazla deneme yapıldı. Ücretsiz hesapla sınırsız devam edebilirsin.',
+  global: 'Şu an çok yoğunuz, lütfen biraz sonra tekrar dene.',
+  invalid: 'İstek doğrulanamadı, sayfayı yenileyip tekrar dene.',
+}
+
+const isText = (v: unknown, max = MAX_TEXT) => typeof v === 'string' && v.length <= max
+const isNum = (v: unknown, min: number, max: number) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max
+
+function validate(body: unknown): string | null {
+  if (!body || typeof body !== 'object') return 'Geçersiz istek'
+  const b = body as Record<string, unknown>
+  if (!Array.isArray(b.items) || b.items.length === 0) return 'En az bir ürün gerekli'
+  if (b.items.length > MAX_ITEMS) return `En fazla ${MAX_ITEMS} kalem eklenebilir`
+  for (const it of b.items as Record<string, unknown>[]) {
+    if (!it || typeof it !== 'object') return 'Geçersiz ürün bilgileri'
+    if (!isText(it.name) || !(it.name as string).trim()) return 'Ürün adı 1–200 karakter olmalı'
+    if (!isNum(it.quantity, 0.0001, 1_000_000)) return 'Geçersiz adet'
+    if (!isNum(it.unitPrice, 0.01, 1_000_000_000)) return 'Geçersiz birim fiyat'
+    if (!isNum(it.vatRate, 0, 100)) return 'Geçersiz KDV oranı'
+  }
+  if (b.customerName != null && !isText(b.customerName)) return 'Müşteri adı en fazla 200 karakter olabilir'
+  if (b.companyName != null && !isText(b.companyName)) return 'Firma adı en fazla 200 karakter olabilir'
+  if (b.stampImageBase64 != null) {
+    if (typeof b.stampImageBase64 !== 'string' || b.stampImageBase64.length > MAX_STAMP_CHARS || !STAMP_RE.test(b.stampImageBase64)) {
+      return 'Kaşe görseli geçersiz ya da 2 MB’tan büyük'
+    }
+  }
+  if (b.selectedTemplates != null && (!Array.isArray(b.selectedTemplates) || b.selectedTemplates.length > 3)) {
+    return 'Geçersiz şablon seçimi'
+  }
+  return null
+}
+
 export async function POST(request: NextRequest) {
+  const length = Number(request.headers.get('content-length') || 0)
+  if (length > MAX_BODY_BYTES) {
+    return NextResponse.json({ error: 'İstek çok büyük' }, { status: 413 })
+  }
+  if (active >= MAX_CONCURRENT) {
+    return NextResponse.json({ error: 'Şu an çok yoğunuz, birkaç saniye sonra tekrar dene.' }, { status: 503 })
+  }
+  active++
   try {
-    const body: DemoRequest = await request.json()
-    const { companyName = 'Demo Firma', customerName = 'Demo Müşteri', stampImageBase64, selectedTemplates = ['modern', 'classic'], items } = body
+    return await handle(request)
+  } finally {
+    active--
+  }
+}
 
-    if (!items || items.length === 0) {
-      return NextResponse.json({ error: 'En az bir ürün gerekli' }, { status: 400 })
-    }
+async function handle(request: NextRequest) {
+  try {
+    const body: DemoRequest = await request.json().catch(() => null)
+    const invalid = validate(body)
+    if (invalid) return NextResponse.json({ error: invalid }, { status: 400 })
 
-    // Validate items
-    for (const item of items) {
-      if (!item.name || item.quantity <= 0 || item.unitPrice <= 0) {
-        return NextResponse.json({ error: 'Geçersiz ürün bilgileri' }, { status: 400 })
-      }
-    }
+    // Şablonlara gidecek metinler kaçışlanır (HTML olarak yorumlanmasın)
+    const customerName = escapeHtml(body.customerName?.trim() || 'Demo Müşteri')
+    const companyName = escapeHtml(body.companyName?.trim() || 'Demo Firma')
+    const stampImageBase64 = body.stampImageBase64 ?? null
+    const selectedTemplates = body.selectedTemplates ?? ['modern', 'classic']
+    const items = body.items.map((i) => ({ ...i, name: i.name.trim() }))
 
     // Validate templates - only allow free templates in demo
     const freeTemplates = ['modern', 'classic']
@@ -63,7 +125,33 @@ export async function POST(request: NextRequest) {
     }))
 
     const supabase = await createClient()
-    
+
+    // Sunucu tarafı kullanım sınırı (tarayıcı, IP ve site geneli)
+    const secret = demoServerSecret()
+    if (!secret) {
+      console.error('DEMO_SERVER_SECRET tanımlı değil; demo üretimi kapalı.')
+      return NextResponse.json({ error: 'Demo şu an kullanılamıyor.' }, { status: 503 })
+    }
+    const token = readVisitorToken(request) ?? newVisitorToken()
+    const { data: rate, error: rateError } = await supabase.rpc('demo_rate_check', {
+      p_secret: secret,
+      p_token: token,
+      p_ip: clientIp(request),
+    })
+    if (rateError) {
+      console.error('Demo rate check error:', rateError.message)
+      return NextResponse.json({ error: 'Demo şu an kullanılamıyor, biraz sonra tekrar dene.' }, { status: 503 })
+    }
+    if (!rate?.allowed) {
+      const reason = String(rate?.reason ?? 'invalid')
+      const res = NextResponse.json(
+        { error: LIMIT_MESSAGES[reason] ?? LIMIT_MESSAGES.invalid, limit: reason },
+        { status: reason === 'global' ? 503 : 429 },
+      )
+      setVisitorCookie(res, token)
+      return res
+    }
+
     // Tarayıcının açılabildiğini baştan kontrol et
     try {
       await getBrowser()
@@ -84,7 +172,7 @@ export async function POST(request: NextRequest) {
         const lineTotal = lineSubtotal + lineVat
 
         return {
-          product_name: item.name,
+          product_name: escapeHtml(item.name),
           product_brand: null,
           product_unit: 'Adet',
           quantity: item.quantity,
@@ -208,13 +296,13 @@ export async function POST(request: NextRequest) {
 
     // Ziyaretçinin geçmişine kaydet (sol kenar çubuğu, 2 gün). Başarısız olursa
     // teklif yine döner; yalnızca geçmişte görünmez.
-    const token = readVisitorToken(request) ?? newVisitorToken()
     let quote = null
     try {
       const { data, error } = await supabase.rpc('demo_quote_save', {
+        p_secret: secret,
         p_token: token,
-        p_customer: body.customerName ?? null,
-        p_company: body.companyName ?? null,
+        p_customer: body.customerName?.trim() || null,
+        p_company: body.companyName?.trim() || null,
         p_items: items.map((i) => ({
           name: i.name,
           quantity: i.quantity,
