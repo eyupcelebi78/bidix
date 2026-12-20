@@ -2,6 +2,16 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateTemplate, QuoteData } from '@/lib/pdf-templates'
 import { getBrowser, renderPdf } from '@/lib/pdf-browser'
+import { randomUUID } from 'crypto'
+import {
+  DEMO_PDF_FOLDER,
+  newVisitorToken,
+  purgeExpiredDemoData,
+  readVisitorToken,
+  setVisitorCookie,
+  toClientQuote,
+  type StoredOffer,
+} from '@/lib/demo-history'
 
 interface DemoItem {
   name: string
@@ -63,6 +73,7 @@ export async function POST(request: NextRequest) {
     }
 
     const generatedOffers = []
+    const storedOffers: StoredOffer[] = []
 
     for (const config of offersConfig) {
       // Calculate totals with multiplier
@@ -135,9 +146,8 @@ export async function POST(request: NextRequest) {
         continue // Skip this offer and try next one
       }
 
-      // Upload PDF to Supabase Storage
-      const timestamp = Date.now()
-      const fileName = `demo/offers/${timestamp}-${config.offerNo}-${config.template}.pdf`
+      // Upload PDF to Supabase Storage (tahmin edilemez ad: başkası URL'yi bulamasın)
+      const fileName = `${DEMO_PDF_FOLDER}/${randomUUID()}-${config.offerNo}-${config.template}.pdf`
 
       const { error: uploadError } = await supabase.storage
         .from('quotes')
@@ -168,6 +178,13 @@ export async function POST(request: NextRequest) {
         pdfUrl: publicUrl,
         previewUrl: publicUrl, // Same URL for preview
       })
+      storedOffers.push({
+        offerNo: config.offerNo,
+        template: config.template,
+        multiplier: config.multiplier,
+        totals: { subtotal, vat_total: vatTotal, grand_total: grandTotal },
+        path: fileName,
+      })
     }
 
     // Track demo offer generation count in database
@@ -189,7 +206,34 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Teklifler oluşturulamadı' }, { status: 500 })
     }
 
-    return NextResponse.json({ offers: generatedOffers })
+    // Ziyaretçinin geçmişine kaydet (sol kenar çubuğu, 2 gün). Başarısız olursa
+    // teklif yine döner; yalnızca geçmişte görünmez.
+    const token = readVisitorToken(request) ?? newVisitorToken()
+    let quote = null
+    try {
+      const { data, error } = await supabase.rpc('demo_quote_save', {
+        p_token: token,
+        p_customer: body.customerName ?? null,
+        p_company: body.companyName ?? null,
+        p_items: items.map((i) => ({
+          name: i.name,
+          quantity: i.quantity,
+          unitPrice: i.unitPrice,
+          vatRate: i.vatRate,
+        })),
+        p_offers: storedOffers,
+        p_grand_total: storedOffers[0]?.totals.grand_total ?? 0,
+      })
+      if (error) console.warn('Demo history save error (non-critical):', error.message)
+      else if (data) quote = toClientQuote(supabase, data)
+    } catch (saveError) {
+      console.warn('Demo history save failed (non-critical):', saveError)
+    }
+    purgeExpiredDemoData(supabase)
+
+    const response = NextResponse.json({ offers: generatedOffers, quote })
+    setVisitorCookie(response, token)
+    return response
   } catch (error) {
     console.error('Generate offers error:', error)
     const errorMessage = error instanceof Error ? error.message : 'Teklifler oluşturulurken hata oluştu'

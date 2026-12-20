@@ -16,10 +16,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Bidix - Tek Tıkla 3 Farklı Teklif Oluştur",
+    default: "Bidix — Teklifini saniyeler içinde hazırla",
     template: "%s | Bidix",
   },
-  description: "Ücretsiz deneyin! Aynı ürünlerden otomatik olarak 3 farklı şablonda ve fiyatta profesyonel PDF teklifler üretin. Kayıt gerektirmez.",
+  description: "Ürün ve hizmetlerini yaz, profesyonel PDF teklifini hemen indir. İstersen +%10 alternatif fiyatlı ikinci versiyonu da al. Kayıt gerekmez.",
   keywords: ["teklif", "fiyat teklifi", "pdf", "fatura", "bidix", "teklif hazırlama", "online teklif"],
 };
 

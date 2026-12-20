@@ -93,3 +93,26 @@ export function amountToWords(amount: number): string {
   const kurusText = kurus > 0 ? `${chunkToWords(kurus)} Kuruş` : ''
   return [liraText, kurusText].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
 }
+
+/**
+ * Kullanıcının yazdığı tutarı sayıya çevirir. Türkçe ("1.500,50") ve
+ * noktalı ("1500.50") yazımı kabul eder. Geçersizse NaN döner.
+ */
+export function parseTrNumber(raw: string): number {
+  let s = raw.trim().replace(/\s|₺|TL/gi, '')
+  if (!s) return NaN
+  if (s.includes(',')) {
+    s = s.replace(/\./g, '').replace(',', '.')
+  } else {
+    const dots = s.split('.').length - 1
+    // "1.500" ve "1.500.000" binlik ayırıcıdır
+    if (dots > 1 || /^\d{1,3}\.\d{3}$/.test(s)) s = s.replace(/\./g, '')
+  }
+  const n = Number(s)
+  return Number.isFinite(n) ? n : NaN
+}
+
+/** Ondalık hanesi olmadan da düzgün görünen Türkçe sayı biçimi (1.500 / 1.500,5). */
+export function formatTrNumber(n: number): string {
+  return n.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
+}

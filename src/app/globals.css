@@ -124,6 +124,11 @@
   }
 }
 
+/* Ana sayfadaki küçük hap butonlar (örnekler, isteğe bağlı alanlar) */
+@utility chip {
+  @apply inline-flex h-8 items-center gap-1.5 rounded-full border bg-background px-3 text-sm text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2;
+}
+
 @layer utilities {
   /* Animation utilities */
   .animate-fade-in {
