@@ -531,7 +531,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
               return (
                 <li
                   key={r.id}
-                  className="group grid grid-cols-[0.8fr_1.3fr_0.95fr_auto] gap-2 py-3 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none md:grid-cols-[1fr_72px_112px_76px_104px_28px] md:items-center md:py-2"
+                  className="group grid grid-cols-[1fr_1.15fr_0.95fr_auto] gap-2 py-3 animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none md:grid-cols-[1fr_72px_112px_76px_104px_28px] md:items-center md:py-2"
                 >
                   <input
                     ref={(el) => {
