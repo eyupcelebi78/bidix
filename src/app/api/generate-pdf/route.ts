@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { purgeExpiredQuotePdfs } from '@/lib/quote-retention'
 import { generateTemplate, QuoteData } from '@/lib/pdf-templates'
 import { quotePdfFileName } from '@/lib/pdf-filename'
 import { embedRemoteImage } from '@/lib/embed-remote-image'
@@ -9,6 +10,7 @@ export async function POST(request: NextRequest) {
   try {
     // Create authenticated Supabase client
     const supabase = await createClient()
+    purgeExpiredQuotePdfs(supabase)
     
     const body = await request.json()
     const { quoteId, quoteData } = body as { quoteId: string, quoteData: QuoteData }

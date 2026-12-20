@@ -66,3 +66,51 @@ export function findQuoteBatch<
     others: batch.filter((quote) => quote.id !== quoteId),
   }
 }
+
+/**
+ * Teklif listesindeki "tur"lar: aynı müşteriye aynı ürünlerle, birlikte
+ * oluşturulmuş teklifler (firma başına bir tane). Yeni tur başlar:
+ *  - önceki tekliften ROUND_GAP_MS'den uzun süre sonra oluşturulduysa, ya da
+ *  - aynı firmanın teklifi bu turda zaten varsa (yeniden üretim/revizyon).
+ * Gün bazlı gruplamadan farklı olarak aynı gün yapılan ayrı turları
+ * karıştırmaz. Sonuç en yeniden eskiye sıralıdır.
+ */
+const ROUND_GAP_MS = 10 * 60 * 1000
+
+export function groupQuoteRounds<T extends { created_at: string | null; quote_items?: QuoteProductItem[] | null }>(
+  quotes: T[],
+  companyOf: (quote: T) => string | null = () => null,
+): T[][] {
+  const byProducts = new Map<string, T[]>()
+  for (const q of quotes) {
+    const key = quoteProductKey(q.quote_items)
+    const list = byProducts.get(key)
+    if (list) list.push(q)
+    else byProducts.set(key, [q])
+  }
+
+  const rounds: T[][] = []
+  for (const list of byProducts.values()) {
+    // Eskiden yeniye: turun ilk teklifleri birlikte kalır, sonradan gelen tekrar ayrılır
+    const sorted = [...list].sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''))
+    let current: T[] = []
+    let companies = new Set<string>()
+    let last = 0
+    for (const q of sorted) {
+      const t = q.created_at ? new Date(q.created_at).getTime() : 0
+      const company = companyOf(q)
+      if (current.length > 0 && (t - last > ROUND_GAP_MS || (company && companies.has(company)))) {
+        rounds.push(current)
+        current = []
+        companies = new Set()
+      }
+      current.push(q)
+      if (company) companies.add(company)
+      last = t
+    }
+    if (current.length > 0) rounds.push(current)
+  }
+
+  const newest = (r: T[]) => r.reduce((m, q) => ((q.created_at || '') > m ? q.created_at || '' : m), '')
+  return rounds.sort((a, b) => newest(b).localeCompare(newest(a)))
+}

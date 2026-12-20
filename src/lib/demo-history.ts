@@ -1,4 +1,5 @@
 import { randomBytes } from 'crypto'
+import { purgeExpiredQuotePdfs } from './quote-retention'
 import type { NextRequest, NextResponse } from 'next/server'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { DemoHistoryOffer, DemoHistoryQuote } from './demo-history-types'
@@ -67,6 +68,7 @@ export function purgeExpiredDemoData(supabase: SupabaseClient) {
   const now = Date.now()
   if (now - lastPurge < 10 * 60 * 1000) return
   lastPurge = now
+  purgeExpiredQuotePdfs(supabase) // kayıtlı kullanıcı PDF'leri (kendi 30 dk sınırı var)
 
   void (async () => {
     try {
