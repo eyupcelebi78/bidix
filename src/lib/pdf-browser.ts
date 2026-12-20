@@ -19,18 +19,22 @@ async function launch(): Promise<Browser> {
 
 export async function getBrowser(): Promise<Browser> {
   if (browserPromise) {
+    const current = browserPromise
     try {
-      const b = await browserPromise
+      const b = await current
       if (b.isConnected()) return b
     } catch {
       // önceki açılış başarısız olduysa yeniden dene
     }
+    // Aynı anda bekleyen başka bir istek zaten yeni bir açılış başlattıysa onu paylaş
+    if (browserPromise && browserPromise !== current) return getBrowser()
   }
-  browserPromise = launch()
+  const p = launch()
+  browserPromise = p
   try {
-    return await browserPromise
+    return await p
   } catch (err) {
-    browserPromise = null
+    if (browserPromise === p) browserPromise = null
     throw err
   }
 }
