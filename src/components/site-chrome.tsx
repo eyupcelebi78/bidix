@@ -7,7 +7,7 @@ export function SiteHeader() {
     <header className="border-b bg-background">
       <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="flex size-6 items-center justify-center rounded-md bg-emerald-600 text-[13px] font-bold text-white">B</span>
+          <span className="flex size-6 items-center justify-center rounded-md bg-emerald-700 text-[13px] font-bold text-white">B</span>
           Bidix
         </Link>
         <nav className="flex items-center gap-1 text-sm">
@@ -18,7 +18,7 @@ export function SiteHeader() {
           <Link href="/login" className="hidden rounded-full px-3 py-1.5 text-muted-foreground hover:text-foreground sm:inline">
             Giriş yap
           </Link>
-          <Link href="/" className="rounded-full bg-emerald-600 px-3.5 py-1.5 font-medium text-white hover:bg-emerald-700">
+          <Link href="/" className="rounded-full bg-emerald-700 px-3.5 py-1.5 font-medium text-white hover:bg-emerald-800">
             Teklif hazırla
           </Link>
         </nav>

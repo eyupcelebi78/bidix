@@ -90,7 +90,7 @@ export async function SeoContent() {
         <ol className="mt-10 grid gap-4 sm:grid-cols-3">
           {STEPS.map((s, i) => (
             <li key={s.title} className="rounded-2xl border bg-card p-6">
-              <span className="flex size-8 items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white">
+              <span className="flex size-8 items-center justify-center rounded-full bg-emerald-700 text-sm font-semibold text-white">
                 {i + 1}
               </span>
               <h3 className="mt-4 font-semibold">{s.title}</h3>
@@ -116,7 +116,7 @@ export async function SeoContent() {
           <div className="mt-12 text-center">
             <Link
               href="/register"
-              className="inline-flex rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+              className="inline-flex rounded-full bg-emerald-700 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
             >
               Ücretsiz hesap oluştur
             </Link>

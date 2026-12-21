@@ -180,7 +180,7 @@ export default async function PublicQuotePage({
           </p>
           <a
             href={BIDIX_REF_URL}
-            className="shrink-0 rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+            className="shrink-0 rounded-full bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
           >
             Ücretsiz teklif hazırla
           </a>

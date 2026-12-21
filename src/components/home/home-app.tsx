@@ -5,10 +5,12 @@ import Link from 'next/link'
 import { PanelLeft } from 'lucide-react'
 import { toast } from 'sonner'
 import { ThemeToggle } from '@/components/theme-toggle'
-import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
+import dynamic from 'next/dynamic'
 import { QuoteComposer } from '@/components/home/quote-composer'
 import { HistoryList } from '@/components/home/history-list'
 import type { DemoHistoryQuote } from '@/lib/demo-history-types'
+
+const HistoryDrawer = dynamic(() => import('./history-drawer'), { ssr: false })
 
 /**
  * Ana sayfa kabuğu: solda ziyaretçinin son 2 gündeki teklifleri (varsa),
@@ -20,6 +22,7 @@ export function HomeApp() {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [composer, setComposer] = useState<{ key: number; quote: DemoHistoryQuote | null }>({ key: 0, quote: null })
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [drawerUsed, setDrawerUsed] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -81,7 +84,10 @@ export function HomeApp() {
             {hasHistory && (
               <button
                 type="button"
-                onClick={() => setDrawerOpen(true)}
+                onClick={() => {
+                  setDrawerUsed(true)
+                  setDrawerOpen(true)
+                }}
                 aria-label="Geçmiş teklifler"
                 className="-ml-2 flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground md:hidden"
               >
@@ -118,14 +124,11 @@ export function HomeApp() {
         </main>
       </div>
 
-      <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="left" className="w-72 gap-0 p-0 sm:max-w-72">
-          <SheetTitle className="flex h-14 items-center px-6">
-            <Logo />
-          </SheetTitle>
+      {drawerUsed && (
+        <HistoryDrawer open={drawerOpen} onOpenChange={setDrawerOpen} title={<Logo />}>
           {list}
-        </SheetContent>
-      </Sheet>
+        </HistoryDrawer>
+      )}
     </div>
   )
 }
@@ -133,7 +136,7 @@ export function HomeApp() {
 function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-      <span className="flex size-6 items-center justify-center rounded-md bg-emerald-600 text-[13px] font-bold text-white">B</span>
+      <span className="flex size-6 items-center justify-center rounded-md bg-emerald-700 text-[13px] font-bold text-white">B</span>
       Bidix
     </Link>
   )

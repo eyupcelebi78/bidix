@@ -197,7 +197,7 @@ export default function TemplatesPage() {
                     onClick={() => handleSelect(t)}
                     className={`flex-1 ${
                       isSelected
-                        ? 'bg-emerald-600 hover:bg-emerald-600'
+                        ? 'bg-emerald-700 hover:bg-emerald-800'
                         : 'bg-gradient-to-r from-emerald-500 to-cyan-500'
                     }`}
                   >

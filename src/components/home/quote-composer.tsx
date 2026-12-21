@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { ArrowRight, Download, Eye, Loader2, Plus, X } from 'lucide-react'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import dynamic from 'next/dynamic'
 import { useDemoLimit } from '@/lib/use-demo-limit'
 import { DEMO_SCENARIOS, type DemoScenario } from '@/lib/demo-scenarios'
 import { formatTrNumber, parseTrNumber } from '@/lib/money-tr'
 import { cn } from '@/lib/utils'
 import type { DemoHistoryOffer, DemoHistoryQuote } from '@/lib/demo-history-types'
+
+const PreviewDialog = dynamic(() => import('./preview-dialog'), { ssr: false })
 
 // ─── Tipler ────────────────────────────────────────────────────────────────
 
@@ -440,7 +442,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
               href="/register"
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-600 px-5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+              className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
             >
               Ücretsiz hesap oluştur <ArrowRight className="size-4" />
             </Link>
@@ -450,16 +452,14 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
           </div>
         </div>
 
-        <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-          <DialogContent className="flex max-h-[92vh] max-w-[calc(100%-2rem)] flex-col sm:max-w-4xl gap-0 overflow-hidden p-0">
-            <DialogHeader className="shrink-0 border-b px-4 py-3">
-              <DialogTitle className="text-sm font-medium">
-                {preview && `${DESIGN_LABEL[preview.template] ?? preview.template} · ₺${money(preview.totals.grand_total)}`}
-              </DialogTitle>
-            </DialogHeader>
-            {preview && <iframe src={`${preview.previewUrl}#view=FitH`} className="h-[78vh] w-full bg-muted" title="Teklif önizleme" />}
-          </DialogContent>
-        </Dialog>
+        {preview && (
+          <PreviewDialog
+            open={previewOpen}
+            onOpenChange={setPreviewOpen}
+            title={`${DESIGN_LABEL[preview.template] ?? preview.template} · ₺${money(preview.totals.grand_total)}`}
+            url={preview.previewUrl}
+          />
+        )}
       </section>
     )
   }
@@ -494,7 +494,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
               value={customer}
               onChange={(e) => setCustomer(e.target.value)}
               placeholder="Müşteri adı (isteğe bağlı)"
-              className="min-w-0 flex-1 border-b border-transparent bg-transparent py-1.5 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/60 hover:border-border focus:border-foreground/40"
+              className="min-w-0 flex-1 border-b border-transparent bg-transparent py-1.5 text-[15px] outline-none transition-colors placeholder:text-muted-foreground hover:border-border focus:border-foreground/40"
             />
           </label>
           {showCompany && (
@@ -505,7 +505,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
                 value={company}
                 onChange={(e) => setCompany(e.target.value)}
                 placeholder="Firma adın — PDF'in başlığında görünür"
-                className="min-w-0 flex-1 border-b border-transparent bg-transparent py-1.5 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/60 hover:border-border focus:border-foreground/40"
+                className="min-w-0 flex-1 border-b border-transparent bg-transparent py-1.5 text-[15px] outline-none transition-colors placeholder:text-muted-foreground hover:border-border focus:border-foreground/40"
               />
             </label>
           )}
@@ -527,7 +527,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
               const l = lineOf(r)
               const err = (f: string) => errors.has(`${r.id}:${f}`)
               const cell =
-                'h-10 w-full rounded-lg border bg-transparent px-3 text-[15px] outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground/60 focus:border-foreground/30 focus:ring-3 focus:ring-foreground/5'
+                'h-10 w-full rounded-lg border bg-transparent px-3 text-[15px] outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus:border-foreground/30 focus:ring-3 focus:ring-foreground/5'
               return (
                 <li
                   key={r.id}
@@ -598,7 +598,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
                     type="button"
                     onClick={() => removeRow(r.id)}
                     aria-label="Satırı sil"
-                    className="flex size-10 items-center justify-center rounded-lg text-muted-foreground/60 transition-colors hover:bg-muted hover:text-foreground md:size-7 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+                    className="flex size-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:size-7 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
                   >
                     <X className="size-4" />
                   </button>
@@ -613,7 +613,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
             className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <Plus className="size-4" /> Kalem ekle
-            <span className="ml-1 hidden text-xs text-muted-foreground/60 md:inline">veya Enter</span>
+            <span className="ml-1 hidden text-xs text-muted-foreground md:inline">veya Enter</span>
           </button>
         </div>
 
@@ -681,7 +681,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
               {outOfFree ? (
                 <Link
                   href="/register"
-                  className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-600 px-5 text-sm font-medium text-white transition-colors hover:bg-emerald-700"
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
                 >
                   Hesapla devam et <ArrowRight className="size-4" />
                 </Link>
