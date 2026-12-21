@@ -170,7 +170,7 @@ export function ContentEditor({ initial }: { initial: ContentPage | null }) {
           <div className="space-y-2">
             <Label htmlFor="slug" className="text-slate-200">Adres</Label>
             <div className="flex items-center rounded-md border border-slate-600 bg-slate-700 pl-3 text-sm text-slate-400">
-              bidix.app/rehber/
+              www.bidix.app/rehber/
               <input
                 id="slug"
                 value={f.slug}
@@ -236,7 +236,7 @@ export function ContentEditor({ initial }: { initial: ContentPage | null }) {
           <div className="space-y-4 rounded-xl border border-slate-700 bg-slate-800/50 p-5">
             <h2 className="font-semibold text-white">Google’da görünüm</h2>
             <div className="rounded-lg bg-white p-4">
-              <div className="text-xs text-slate-600">bidix.app › rehber › {f.slug || '…'}</div>
+              <div className="text-xs text-slate-600">www.bidix.app › rehber › {f.slug || '…'}</div>
               <div className="mt-1 line-clamp-1 text-lg leading-snug text-[#1a0dab]">{snippetTitle}</div>
               <div className="mt-1 line-clamp-2 text-sm text-slate-700">{snippetDesc || 'Açıklama…'}</div>
             </div>
