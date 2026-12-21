@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { SiteFooter, SiteHeader } from '@/components/site-chrome'
 import { contentPath, listPublishedPages } from '@/lib/content-pages'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site'
 
 export const revalidate = 300
 
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     'Fiyat teklifi, proforma ve teklif formu hazırlamaya dair pratik rehberler, örnekler ve şablonlar. Küçük işletmeler için adım adım anlatım.',
   alternates: { canonical: '/rehber' },
-  openGraph: { url: '/rehber', type: 'website' },
+  openGraph: { url: '/rehber', type: 'website', images: [DEFAULT_OG_IMAGE] },
 }
 
 export default async function RehberIndex() {

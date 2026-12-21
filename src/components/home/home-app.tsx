@@ -93,14 +93,16 @@ export function HomeApp() {
             </span>
           </div>
           <nav className="flex items-center gap-1 text-sm">
-            <Link href="/rehber" className="hidden rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground sm:inline">
+            <Link href="/rehber" className="rounded-full px-2 py-1.5 text-muted-foreground transition-colors hover:text-foreground sm:px-3">
               Rehber
             </Link>
-            <ThemeToggle />
-            <Link href="/login" className="rounded-full px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground">
+            <span className="hidden sm:block">
+              <ThemeToggle />
+            </span>
+            <Link href="/login" className="whitespace-nowrap rounded-full px-2 py-1.5 sm:px-3 text-muted-foreground transition-colors hover:text-foreground">
               Giriş yap
             </Link>
-            <Link href="/register" className="rounded-full border bg-background px-3.5 py-1.5 font-medium transition-colors hover:bg-muted">
+            <Link href="/register" className="whitespace-nowrap rounded-full border bg-background px-3.5 py-1.5 font-medium transition-colors hover:bg-muted">
               Kaydol
             </Link>
           </nav>

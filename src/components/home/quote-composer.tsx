@@ -468,10 +468,10 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
   return (
     <section className="mx-auto w-full max-w-3xl">
       <h1 className="text-center text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        Bugün kime teklif hazırlıyorsun?
+        Fiyat teklifini saniyeler içinde hazırla
       </h1>
       <p className="mt-3 text-center text-muted-foreground text-pretty">
-        Kalemleri yaz, PDF teklifin saniyeler içinde hazır. Kayıt gerekmez.
+        Bugün kime teklif hazırlıyorsun? Kalemleri yaz, PDF teklifin hazır. Kayıt gerekmez, tamamen ücretsiz.
       </p>
 
       {/* Teklif kâğıdı */}

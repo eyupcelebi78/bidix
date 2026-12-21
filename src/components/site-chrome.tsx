@@ -11,11 +11,11 @@ export function SiteHeader() {
           Bidix
         </Link>
         <nav className="flex items-center gap-1 text-sm">
-          <Link href="/rehber" className="hidden rounded-full px-3 py-1.5 text-muted-foreground hover:text-foreground sm:inline">
+          <Link href="/rehber" className="rounded-full px-2 py-1.5 text-muted-foreground hover:text-foreground sm:px-3">
             Rehber
           </Link>
           <ThemeToggle />
-          <Link href="/login" className="rounded-full px-3 py-1.5 text-muted-foreground hover:text-foreground">
+          <Link href="/login" className="hidden rounded-full px-3 py-1.5 text-muted-foreground hover:text-foreground sm:inline">
             Giriş yap
           </Link>
           <Link href="/" className="rounded-full bg-emerald-600 px-3.5 py-1.5 font-medium text-white hover:bg-emerald-700">
