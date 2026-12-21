@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { SiteFooter } from '@/components/site-chrome'
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site'
 
 const STEPS = [
@@ -55,12 +56,17 @@ export function SeoContent() {
     },
     {
       '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: FAQ.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: { '@type': 'Answer', text: f.a },
-      })),
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon`,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: SITE_URL,
+      inLanguage: 'tr-TR',
     },
   ]
 
@@ -119,30 +125,17 @@ export function SeoContent() {
         <h2 id="sss" className="text-center text-2xl font-semibold tracking-tight sm:text-3xl">
           Sık sorulan sorular
         </h2>
-        <div className="mt-8 divide-y rounded-2xl border">
+        <dl className="mt-8 divide-y rounded-2xl border">
           {FAQ.map((f) => (
-            <details key={f.q} className="group px-5 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">
-                {f.q}
-                <span className="text-muted-foreground transition-transform group-open:rotate-45" aria-hidden>
-                  +
-                </span>
-              </summary>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
-            </details>
+            <div key={f.q} className="px-5 py-5">
+              <dt className="font-medium">{f.q}</dt>
+              <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      <footer className="border-t">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:px-6">
-          <span>© {new Date().getFullYear()} Bidix · Online fiyat teklifi hazırlama</span>
-          <nav className="flex gap-4">
-            <Link href="/login" className="hover:text-foreground">Giriş yap</Link>
-            <Link href="/register" className="hover:text-foreground">Kaydol</Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   )
 }

@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   description:
     'Bidix ücretsiz hesabıyla tekliflerini sakla, müşteri ve ürün listeni yönet, firma kaşeni ekle, teklif onaylarını takip et.',
   alternates: { canonical: '/register' },
+  openGraph: { url: '/register' },
 }
 
 export default function RegisterLayout({ children }: { children: React.ReactNode }) {

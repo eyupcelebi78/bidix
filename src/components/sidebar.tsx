@@ -14,11 +14,12 @@ import {
   FilePlus,
   FileStack,
   BookOpen,
+  Newspaper,
   LogOut,
   Menu,
   X
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
 const navItems = [
@@ -37,6 +38,21 @@ export function Sidebar() {
   const router = useRouter()
   const supabase = createClient()
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
+
+  // Site editörlerine "İçerik" menüsünü göster.
+  useEffect(() => {
+    let alive = true
+    supabase.rpc('is_site_admin').then(({ data }) => {
+      if (alive && data === true) setIsAdmin(true)
+    })
+    return () => {
+      alive = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const items = isAdmin ? [...navItems, { href: '/icerik', label: 'İçerik', icon: Newspaper }] : navItems
 
   const handleLogout = async () => {
     await supabase.auth.signOut()
@@ -57,7 +73,7 @@ export function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 space-y-1 p-4">
-        {navItems.map((item) => {
+        {items.map((item) => {
           // Exact match for specific paths, prefix match for others
           const isActive = item.href === '/quotes' 
             ? pathname === '/quotes'

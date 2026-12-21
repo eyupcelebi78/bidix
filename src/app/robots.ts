@@ -18,6 +18,7 @@ export default function robots(): MetadataRoute.Robots {
           '/templates',
           '/quotes',
           '/ekstre',
+          '/icerik',
         ],
       },
     ],
