@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
-import { FileText, Eye, X, Lock, Check } from 'lucide-react'
+import { FileText, Eye, X, Check } from 'lucide-react'
 import { generateTemplate, QuoteData } from '@/lib/pdf-templates'
 import { BUILTIN_TEMPLATES, BuiltinTemplate } from '@/lib/templates'
 
@@ -115,10 +115,6 @@ export default function TemplatesPage() {
   }
 
   const handleSelect = (t: BuiltinTemplate) => {
-    if (t.premium) {
-      toast.info('Bu şablon Premium üyelere özel. Yükseltmek için üye olun.')
-      return
-    }
     setSelectedKey(t.key)
     toast.success(`${t.name} şablonu seçildi`)
   }
@@ -133,10 +129,6 @@ export default function TemplatesPage() {
           </p>
         </div>
       </div>
-
-      <p className="text-sm text-slate-500">
-        3 şablon ücretsiz seçilebilir (Teklif Formu, Modern, Klasik). Diğerleri önizlenebilir; seçim için Premium gerekir.
-      </p>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {BUILTIN_TEMPLATES.map((t) => {
@@ -162,14 +154,6 @@ export default function TemplatesPage() {
                   />
                 </div>
 
-                {/* Premium kilit rozeti */}
-                {t.premium && (
-                  <div className="absolute top-2 right-2 z-10 flex items-center gap-1 rounded-full bg-slate-900/90 px-2 py-1 text-xs font-medium text-yellow-400">
-                    <Lock className="h-3 w-3" />
-                    Premium
-                  </div>
-                )}
-
                 {/* Ücretsiz seçili işareti */}
                 {isSelected && (
                   <div className="absolute top-2 left-2 z-10 flex items-center gap-1 rounded-full bg-emerald-500 px-2 py-1 text-xs font-medium text-white">
@@ -192,14 +176,6 @@ export default function TemplatesPage() {
                   <CardTitle className="text-lg text-white">{t.name}</CardTitle>
                   <div className="mt-1 flex items-center gap-2">
                     <Badge className={getTemplateColor(t.key)}>{t.name}</Badge>
-                    {t.premium ? (
-                      <Badge className="bg-yellow-500/20 text-yellow-400">
-                        <Lock className="mr-1 h-3 w-3" />
-                        Premium
-                      </Badge>
-                    ) : (
-                      <Badge className="bg-emerald-500/20 text-emerald-400">Ücretsiz</Badge>
-                    )}
                   </div>
                 </div>
               </CardHeader>
@@ -216,37 +192,24 @@ export default function TemplatesPage() {
                     <Eye className="mr-1 h-3 w-3" />
                     Önizle
                   </Button>
-                  {t.premium ? (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled
-                      onClick={() => handleSelect(t)}
-                      className="flex-1 border-slate-700 text-slate-500"
-                    >
-                      <Lock className="mr-1 h-3 w-3" />
-                      Premium — Kilitli
-                    </Button>
-                  ) : (
-                    <Button
-                      size="sm"
-                      onClick={() => handleSelect(t)}
-                      className={`flex-1 ${
-                        isSelected
-                          ? 'bg-emerald-600 hover:bg-emerald-600'
-                          : 'bg-gradient-to-r from-emerald-500 to-cyan-500'
-                      }`}
-                    >
-                      {isSelected ? (
-                        <>
-                          <Check className="mr-1 h-3 w-3" />
-                          Seçildi
-                        </>
-                      ) : (
-                        'Seç'
-                      )}
-                    </Button>
-                  )}
+                  <Button
+                    size="sm"
+                    onClick={() => handleSelect(t)}
+                    className={`flex-1 ${
+                      isSelected
+                        ? 'bg-emerald-600 hover:bg-emerald-600'
+                        : 'bg-gradient-to-r from-emerald-500 to-cyan-500'
+                    }`}
+                  >
+                    {isSelected ? (
+                      <>
+                        <Check className="mr-1 h-3 w-3" />
+                        Seçildi
+                      </>
+                    ) : (
+                      'Seç'
+                    )}
+                  </Button>
                 </div>
               </CardContent>
             </Card>

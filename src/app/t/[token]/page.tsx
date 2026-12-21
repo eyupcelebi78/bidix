@@ -32,6 +32,9 @@ type PublicQuote = {
   }>
 }
 
+// Teklif linkinden gelen ziyaretleri ölçebilmek için kaynak etiketi.
+const BIDIX_REF_URL = '/?utm_source=teklif-linki&utm_medium=referral'
+
 export const metadata: Metadata = {
   title: 'Teklif',
   robots: { index: false, follow: false },
@@ -76,9 +79,12 @@ export default async function PublicQuotePage({
     <div className="min-h-screen bg-slate-50">
       <header className="border-b bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
-          <div className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <a
+            href={BIDIX_REF_URL}
+            className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
+          >
             Bidix
-          </div>
+          </a>
           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
             {STATUS_LABEL[quote.status] || quote.status}
           </span>
@@ -164,6 +170,20 @@ export default async function PublicQuotePage({
               {company.email}
             </p>
           )}
+        </div>
+
+        {/* Teklifi alan kişiye Bidix'i tanıt: teklifin altında, sade bir çağrı. */}
+        <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-white/60 px-6 py-5 text-center sm:flex-row sm:justify-between sm:text-left">
+          <p className="text-sm text-slate-600">
+            Bu teklif <span className="font-medium text-slate-800">Bidix</span> ile hazırlandı. Sen de kendi
+            tekliflerini ücretsiz hazırlayabilirsin.
+          </p>
+          <a
+            href={BIDIX_REF_URL}
+            className="shrink-0 rounded-full bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+          >
+            Ücretsiz teklif hazırla
+          </a>
         </div>
       </main>
     </div>

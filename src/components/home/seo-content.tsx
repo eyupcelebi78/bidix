@@ -10,7 +10,7 @@ const STEPS = [
 
 const FEATURES = [
   { title: 'Kayıt gerekmeden dene', text: 'Hesap açmadan ilk tekliflerini hemen hazırla, PDF olarak indir.' },
-  { title: 'Hazır teklif şablonları', text: 'Modern, klasik ve sade tasarımlar arasından firmana uygun olanı seç.' },
+  { title: 'Hazır teklif şablonları', text: '7 farklı tasarım arasından firmana uygun olanı seç; hepsi ücretsiz.' },
   { title: 'Kaşe ve imza', text: 'Firma kaşeni ve imzanı bir kez yükle, tüm tekliflerinde otomatik yer alsın.' },
   { title: 'Excel ile ürün listesi', text: 'Ürün ve fiyat listeni Excel’den tek seferde içeri aktar, teklif hazırlarken seç.' },
   { title: 'Müşteri ve cari takibi', text: 'Müşterilerini, tekliflerini ve cari ekstreni tek panelden izle.' },
@@ -20,7 +20,7 @@ const FEATURES = [
 const FAQ = [
   {
     q: 'Bidix ücretsiz mi?',
-    a: 'Evet. Kayıt olmadan ücretsiz deneme hakkınla teklif hazırlayabilirsin; ücretsiz hesap açarak sınırsız teklif oluşturabilirsin. Bazı özel tasarım şablonları Premium üyelere açıktır.',
+    a: 'Evet, tamamen ücretsiz. Bidix kâr amacı gütmeyen bir araçtır; ücretli üyelik yoktur. Kayıt olmadan deneme hakkınla teklif hazırlayabilir, ücretsiz hesap açarak sınırsız teklif oluşturabilir ve tüm şablonları kullanabilirsin.',
   },
   {
     q: 'Fiyat teklifi nasıl hazırlanır?',

@@ -22,9 +22,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
 import { toast } from 'sonner'
-import { Plus, Pencil, Trash2, Building2, Loader2, Upload, Lock, Check } from 'lucide-react'
+import { Plus, Pencil, Trash2, Building2, Loader2, Upload, Check } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { BUILTIN_TEMPLATES, BuiltinTemplate, getTemplateName } from '@/lib/templates'
@@ -68,10 +67,6 @@ export default function CompaniesPage() {
   const supabase = useMemo(() => createClient(), [])
 
   const handleSelectTemplate = (t: BuiltinTemplate) => {
-    if (t.premium) {
-      toast.info('Bu şablon Premium üyelere özel. Yükseltmek için üye olun.')
-      return
-    }
     setTemplateKey(t.key)
   }
 
@@ -550,9 +545,6 @@ export default function CompaniesPage() {
               {/* Teklif Şablonu */}
               <div className="space-y-2">
                 <Label>Teklif Şablonu</Label>
-                <p className="text-xs text-slate-500">
-                  3 şablon ücretsiz. Premium tasarımlar için üyelik gerekir.
-                </p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {BUILTIN_TEMPLATES.map((t) => {
                     const isSelected = templateKey === t.key
@@ -566,23 +558,15 @@ export default function CompaniesPage() {
                           isSelected
                             ? 'border-emerald-500 ring-1 ring-emerald-500 bg-slate-700/60'
                             : 'border-slate-600 bg-slate-700/30 hover:bg-slate-700/60'
-                        } ${t.premium ? 'cursor-not-allowed opacity-80' : ''}`}
+                        }`}
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="text-sm font-medium text-white">{t.name}</span>
-                          {isSelected && !t.premium && (
+                          {isSelected && (
                             <Check className="h-4 w-4 text-emerald-400" />
                           )}
-                          {t.premium && <Lock className="h-4 w-4 text-yellow-400" />}
                         </div>
                         <p className="mt-1 line-clamp-1 text-xs text-slate-400">{t.description}</p>
-                        <div className="mt-2">
-                          {t.premium ? (
-                            <Badge className="bg-yellow-500/20 text-yellow-400">Premium</Badge>
-                          ) : (
-                            <Badge className="bg-emerald-500/20 text-emerald-400">Ücretsiz</Badge>
-                          )}
-                        </div>
                       </button>
                     )
                   })}
