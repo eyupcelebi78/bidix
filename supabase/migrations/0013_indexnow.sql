@@ -13,7 +13,7 @@ as $$
 begin
   return net.http_post(
     url := 'https://api.indexnow.org/indexnow',
-    headers := '{"Content-Type": "application/json; charset=utf-8"}'::jsonb,
+    headers := '{"Content-Type": "application/json"}'::jsonb,
     body := jsonb_build_object(
       'host', 'www.bidix.app',
       'key', '434caeded037f955d4fa189e57cedcbb',
