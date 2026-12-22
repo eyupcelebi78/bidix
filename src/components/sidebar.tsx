@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -64,18 +65,18 @@ export function Sidebar() {
   const NavContent = () => (
     <div className="flex h-full flex-col">
       {/* Logo */}
-      <div className="flex h-16 items-center gap-2 border-b border-slate-700 px-6">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500">
-          <span className="text-lg font-bold text-white">B</span>
-        </div>
-        <span className="text-lg font-bold text-white">Bidix</span>
+      <div className="flex h-14 items-center border-b px-5">
+        <Link href="/dashboard" onClick={() => setMobileOpen(false)} className="flex items-center gap-2 font-semibold tracking-tight">
+          <span className="flex size-6 items-center justify-center rounded-md bg-emerald-700 text-[13px] font-bold text-white">B</span>
+          Bidix
+        </Link>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 space-y-1 p-4">
+      <nav className="flex-1 space-y-0.5 overflow-y-auto p-3">
         {items.map((item) => {
           // Exact match for specific paths, prefix match for others
-          const isActive = item.href === '/quotes' 
+          const isActive = item.href === '/quotes'
             ? pathname === '/quotes'
             : item.href === '/quotes/new'
               ? pathname === '/quotes/new'
@@ -86,47 +87,56 @@ export function Sidebar() {
               href={item.href}
               onClick={() => setMobileOpen(false)}
               className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all',
+                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
                 isActive
-                  ? 'bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 text-emerald-400'
-                  : 'text-slate-400 hover:bg-slate-700/50 hover:text-white'
+                  ? 'bg-muted font-medium text-foreground'
+                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
               )}
             >
-              <item.icon className="h-5 w-5" />
+              <item.icon className={cn('size-[18px]', isActive && 'text-emerald-700 dark:text-emerald-400')} />
               {item.label}
             </Link>
           )
         })}
       </nav>
 
-      {/* Logout */}
-      <div className="border-t border-slate-700 p-4">
+      {/* Footer */}
+      <div className="flex items-center gap-1 border-t p-3">
         <Button
           variant="ghost"
-          className="w-full justify-start gap-3 text-slate-400 hover:bg-slate-700/50 hover:text-white"
+          className="flex-1 justify-start gap-3 px-3 font-normal text-muted-foreground hover:bg-muted hover:text-foreground"
           onClick={handleLogout}
         >
-          <LogOut className="h-5 w-5" />
-          Çıkış Yap
+          <LogOut className="size-[18px]" />
+          Çıkış yap
         </Button>
+        <ThemeToggle />
       </div>
     </div>
   )
 
   return (
     <>
-      {/* Mobile toggle */}
-      <button
-        className="fixed left-4 top-4 z-50 rounded-lg bg-slate-800 p-2 text-white print:hidden lg:hidden"
-        onClick={() => setMobileOpen(!mobileOpen)}
-      >
-        {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-      </button>
+      {/* Mobile top bar */}
+      <header className="fixed inset-x-0 top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/95 px-3 backdrop-blur print:hidden lg:hidden">
+        <button
+          type="button"
+          aria-label={mobileOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+          className="flex size-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+          onClick={() => setMobileOpen(!mobileOpen)}
+        >
+          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+        </button>
+        <Link href="/dashboard" className="flex items-center gap-2 font-semibold tracking-tight">
+          <span className="flex size-6 items-center justify-center rounded-md bg-emerald-700 text-[13px] font-bold text-white">B</span>
+          Bidix
+        </Link>
+      </header>
 
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
@@ -134,7 +144,7 @@ export function Sidebar() {
       {/* Mobile sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 w-64 transform bg-slate-800 transition-transform print:hidden lg:hidden',
+          'fixed inset-y-0 left-0 z-50 w-64 transform border-r bg-background transition-transform print:hidden lg:hidden',
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         )}
       >
@@ -142,10 +152,9 @@ export function Sidebar() {
       </aside>
 
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 flex-shrink-0 bg-slate-800 print:hidden lg:block">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r bg-background print:hidden lg:block">
         <NavContent />
       </aside>
     </>
   )
 }
-

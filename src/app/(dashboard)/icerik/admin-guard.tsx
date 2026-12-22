@@ -9,7 +9,7 @@ export async function getAdminClient() {
 
 export function NotAllowed() {
   return (
-    <div className="rounded-xl border border-slate-700 bg-slate-800/50 p-8 text-slate-300">
+    <div className="rounded-xl border border-border bg-card p-8 text-foreground">
       Bu bölüm yalnızca site editörlerine açık.
     </div>
   )

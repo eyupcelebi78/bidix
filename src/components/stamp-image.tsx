@@ -30,13 +30,13 @@ export function StampImage({
     return (
       <div
         className={cn(
-          'flex h-24 w-full flex-col items-center justify-center rounded bg-slate-700 px-2 text-center',
+          'flex h-24 w-full flex-col items-center justify-center rounded bg-muted px-2 text-center',
           frameClassName,
         )}
       >
-        <Stamp className="h-8 w-8 text-slate-500" />
+        <Stamp className="h-8 w-8 text-muted-foreground" />
         {src && isNonDisplayableStampUrl(src) && (
-          <p className="mt-2 text-[11px] leading-snug text-amber-300">
+          <p className="mt-2 text-[11px] leading-snug text-amber-700 dark:text-amber-400">
             PDF/dosya kaşe görüntülenemez. PNG veya JPG yükleyin.
           </p>
         )}

@@ -209,7 +209,7 @@ export function QuoteShareButtons({ quote, customer, companyTitle, onSent }: Quo
           variant="ghost"
           size="icon-sm"
           onClick={() => openChannel('whatsapp')}
-          className="text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-300"
+          className="text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-400"
           title="WhatsApp ile gönder"
         >
           <MessageCircle className="h-4 w-4" />
@@ -218,7 +218,7 @@ export function QuoteShareButtons({ quote, customer, companyTitle, onSent }: Quo
           variant="ghost"
           size="icon-sm"
           onClick={() => openChannel('email')}
-          className="text-sky-400 hover:bg-sky-500/10 hover:text-sky-300"
+          className="text-sky-700 dark:text-sky-400 hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-400"
           title="E-posta ile gönder"
         >
           <Mail className="h-4 w-4" />
@@ -226,12 +226,12 @@ export function QuoteShareButtons({ quote, customer, companyTitle, onSent }: Quo
       </div>
 
       <Dialog open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
-        <DialogContent className="border-slate-700 bg-slate-800 text-white sm:max-w-md">
+        <DialogContent className="border-border bg-card text-foreground sm:max-w-md">
           <DialogHeader>
             <DialogTitle>
               {open === 'whatsapp' ? 'WhatsApp ile gönder' : 'E-posta ile gönder'}
             </DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               {open === 'whatsapp'
                 ? 'Mümkünse PDF WhatsApp’a ek olarak gider. Desteklenmezse PDF iner, sohbete sen eklersin.'
                 : 'Mailde hem teklif linki hem PDF ek olarak gider.'}
@@ -246,9 +246,9 @@ export function QuoteShareButtons({ quote, customer, companyTitle, onSent }: Quo
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="05xx xxx xx xx"
-                className="border-slate-600 bg-slate-700 text-white placeholder:text-slate-500"
+                className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
               />
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Telefonda paylaş menüsünden WhatsApp’ı seç; PDF ek gider. Bilgisayarda PDF iner, sohbete ataşla ekle.
               </p>
             </div>
@@ -261,22 +261,22 @@ export function QuoteShareButtons({ quote, customer, companyTitle, onSent }: Quo
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="musteri@firma.com"
-                className="border-slate-600 bg-slate-700 text-white placeholder:text-slate-500"
+                className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
               />
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 PDF teklif e-postaya eklenir. Kendi mailinde açıp Gönder’e basman yeterli.
               </p>
             </div>
           )}
 
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(null)} className="text-slate-300">
+            <Button variant="ghost" onClick={() => setOpen(null)} className="text-foreground">
               Vazgeç
             </Button>
             <Button
               onClick={handleSend}
               disabled={saving}
-              className="bg-gradient-to-r from-emerald-500 to-cyan-500"
+              className="bg-emerald-700 text-white"
             >
               {open === 'whatsapp' ? 'PDF ekli WhatsApp' : 'PDF ekli mail hazırla'}
             </Button>

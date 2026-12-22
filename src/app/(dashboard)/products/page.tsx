@@ -241,14 +241,14 @@ export default function ProductsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Ürünler</h1>
-          <p className="mt-1 text-slate-400">Ürün kataloğunuzu yönetin</p>
+          <h1 className="text-3xl font-bold text-foreground">Ürünler</h1>
+          <p className="mt-1 text-muted-foreground">Ürün kataloğunuzu yönetin</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
             onClick={downloadProductTemplate}
             variant="outline"
-            className="border-slate-600 text-slate-200 hover:bg-slate-700"
+            className="border-border text-foreground hover:bg-muted"
           >
             <FileDown className="mr-2 h-4 w-4" />
             Excel Şablonu İndir
@@ -256,7 +256,7 @@ export default function ProductsPage() {
           <Button
             onClick={() => fileInputRef.current?.click()}
             variant="outline"
-            className="border-slate-600 text-slate-200 hover:bg-slate-700"
+            className="border-border text-foreground hover:bg-muted"
           >
             <FileUp className="mr-2 h-4 w-4" />
             Excel&apos;den İçe Aktar
@@ -268,7 +268,7 @@ export default function ProductsPage() {
             className="hidden"
             onChange={handleFileSelected}
           />
-          <Button onClick={openCreateDialog} className="bg-gradient-to-r from-emerald-500 to-cyan-500">
+          <Button onClick={openCreateDialog} className="bg-emerald-700 text-white">
             <Plus className="mr-2 h-4 w-4" />
             Ürün Ekle
           </Button>
@@ -276,66 +276,66 @@ export default function ProductsPage() {
       </div>
 
       {/* İçe aktarma ipucu */}
-      <div className="rounded-lg border border-slate-700 bg-slate-800/30 px-4 py-3 text-sm text-slate-400">
-        Çok sayıda ürünü tek tek eklemeyin: <span className="text-slate-200">Excel Şablonu İndir</span> ile
-        şablonu alın, doldurun ve <span className="text-slate-200">Excel&apos;den İçe Aktar</span> ile
+      <div className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+        Çok sayıda ürünü tek tek eklemeyin: <span className="text-foreground">Excel Şablonu İndir</span> ile
+        şablonu alın, doldurun ve <span className="text-foreground">Excel&apos;den İçe Aktar</span> ile
         toplu olarak yükleyin.
       </div>
 
       {/* Search */}
       <div className="relative max-w-md">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           placeholder="Ürün veya marka ara..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border-slate-600 bg-slate-800 pl-10 text-white placeholder:text-slate-500"
+          className="border-border bg-card pl-10 text-foreground placeholder:text-muted-foreground"
         />
       </div>
 
       {/* Table */}
-      <div className="rounded-lg border border-slate-700 bg-slate-800/50">
+      <div className="rounded-lg border border-border bg-card">
         <Table>
           <TableHeader>
-            <TableRow className="border-slate-700 hover:bg-transparent">
-              <TableHead className="text-slate-300">Ürün Adı</TableHead>
-              <TableHead className="text-slate-300">Marka</TableHead>
-              <TableHead className="text-slate-300">Birim</TableHead>
-              <TableHead className="text-right text-slate-300">Birim Fiyat</TableHead>
-              <TableHead className="text-right text-slate-300">KDV</TableHead>
-              <TableHead className="text-right text-slate-300">İşlemler</TableHead>
+            <TableRow className="border-border hover:bg-transparent">
+              <TableHead className="text-foreground">Ürün Adı</TableHead>
+              <TableHead className="text-foreground">Marka</TableHead>
+              <TableHead className="text-foreground">Birim</TableHead>
+              <TableHead className="text-right text-foreground">Birim Fiyat</TableHead>
+              <TableHead className="text-right text-foreground">KDV</TableHead>
+              <TableHead className="text-right text-foreground">İşlemler</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-400">
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                   <Loader2 className="mx-auto h-6 w-6 animate-spin" />
                 </TableCell>
               </TableRow>
             ) : filteredProducts.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="h-24 text-center text-slate-400">
+                <TableCell colSpan={6} className="h-24 text-center text-muted-foreground">
                   {search ? 'Arama sonucu bulunamadı' : 'Henüz ürün eklenmemiş'}
                 </TableCell>
               </TableRow>
             ) : (
               filteredProducts.map((product) => (
-                <TableRow key={product.id} className="border-slate-700">
-                  <TableCell className="font-medium text-white">{product.name}</TableCell>
-                  <TableCell className="text-slate-300">{product.brand || '-'}</TableCell>
-                  <TableCell className="text-slate-300">{product.unit}</TableCell>
-                  <TableCell className="text-right text-slate-300">
+                <TableRow key={product.id} className="border-border">
+                  <TableCell className="font-medium text-foreground">{product.name}</TableCell>
+                  <TableCell className="text-foreground">{product.brand || '-'}</TableCell>
+                  <TableCell className="text-foreground">{product.unit}</TableCell>
+                  <TableCell className="text-right text-foreground">
                     ₺{product.unit_price.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
                   </TableCell>
-                  <TableCell className="text-right text-slate-300">%{product.vat_rate}</TableCell>
+                  <TableCell className="text-right text-foreground">%{product.vat_rate}</TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
                       <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => openEditDialog(product)}
-                        className="text-slate-400 hover:text-white"
+                        className="text-muted-foreground hover:text-foreground"
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -343,7 +343,7 @@ export default function ProductsPage() {
                         variant="ghost"
                         size="icon"
                         onClick={() => handleDelete(product.id)}
-                        className="text-slate-400 hover:text-red-400"
+                        className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -358,7 +358,7 @@ export default function ProductsPage() {
 
       {/* Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="border-slate-700 bg-slate-800 text-white">
+        <DialogContent className="border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>
               {editingProduct ? 'Ürün Düzenle' : 'Yeni Ürün Ekle'}
@@ -373,7 +373,7 @@ export default function ProductsPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
-                  className="border-slate-600 bg-slate-700 text-white"
+                  className="border-border bg-muted text-foreground"
                 />
               </div>
               <div className="space-y-2">
@@ -382,19 +382,19 @@ export default function ProductsPage() {
                   id="brand"
                   value={brand}
                   onChange={(e) => setBrand(e.target.value)}
-                  className="border-slate-600 bg-slate-700 text-white"
+                  className="border-border bg-muted text-foreground"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Birim</Label>
                   <Select value={unit} onValueChange={setUnit}>
-                    <SelectTrigger className="border-slate-600 bg-slate-700 text-white">
+                    <SelectTrigger className="border-border bg-muted text-foreground">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="border-slate-600 bg-slate-700">
+                    <SelectContent className="border-border bg-muted">
                       {UNITS.map((u) => (
-                        <SelectItem key={u} value={u} className="text-white hover:bg-slate-600">
+                        <SelectItem key={u} value={u} className="text-foreground hover:bg-muted">
                           {u}
                         </SelectItem>
                       ))}
@@ -404,12 +404,12 @@ export default function ProductsPage() {
                 <div className="space-y-2">
                   <Label>KDV Oranı</Label>
                   <Select value={vatRate} onValueChange={setVatRate}>
-                    <SelectTrigger className="border-slate-600 bg-slate-700 text-white">
+                    <SelectTrigger className="border-border bg-muted text-foreground">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="border-slate-600 bg-slate-700">
+                    <SelectContent className="border-border bg-muted">
                       {VAT_RATES.map((v) => (
-                        <SelectItem key={v} value={v.toString()} className="text-white hover:bg-slate-600">
+                        <SelectItem key={v} value={v.toString()} className="text-foreground hover:bg-muted">
                           %{v}
                         </SelectItem>
                       ))}
@@ -427,7 +427,7 @@ export default function ProductsPage() {
                   value={unitPrice}
                   onChange={(e) => setUnitPrice(e.target.value)}
                   required
-                  className="border-slate-600 bg-slate-700 text-white"
+                  className="border-border bg-muted text-foreground"
                 />
               </div>
             </div>
@@ -436,14 +436,14 @@ export default function ProductsPage() {
                 type="button"
                 variant="ghost"
                 onClick={() => setDialogOpen(false)}
-                className="text-slate-300"
+                className="text-foreground"
               >
                 İptal
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-gradient-to-r from-emerald-500 to-cyan-500"
+                className="bg-emerald-700 text-white"
               >
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {editingProduct ? 'Güncelle' : 'Ekle'}
@@ -455,7 +455,7 @@ export default function ProductsPage() {
 
       {/* Excel içe aktarma önizleme diyaloğu */}
       <Dialog open={importOpen} onOpenChange={(o) => { if (!importing) setImportOpen(o) }}>
-        <DialogContent className="max-h-[90vh] max-w-3xl overflow-hidden border-slate-700 bg-slate-800 text-white">
+        <DialogContent className="max-h-[90vh] max-w-3xl overflow-hidden border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>Excel İçe Aktarma Önizlemesi</DialogTitle>
           </DialogHeader>
@@ -463,13 +463,13 @@ export default function ProductsPage() {
           {importResult && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="text-slate-400 truncate max-w-[220px]">{importFileName}</span>
-                <Badge className="bg-emerald-500/20 text-emerald-400">
+                <span className="text-muted-foreground truncate max-w-[220px]">{importFileName}</span>
+                <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">
                   <CheckCircle2 className="mr-1 h-3 w-3" />
                   {importResult.valid.length} geçerli
                 </Badge>
                 {importResult.errors.length > 0 && (
-                  <Badge className="bg-red-500/20 text-red-400">
+                  <Badge className="bg-red-500/20 text-red-600 dark:text-red-400">
                     <AlertTriangle className="mr-1 h-3 w-3" />
                     {importResult.errors.length} hatalı
                   </Badge>
@@ -477,45 +477,45 @@ export default function ProductsPage() {
               </div>
 
               {importResult.valid.length > 0 ? (
-                <div className="max-h-[45vh] overflow-y-auto rounded-lg border border-slate-700">
+                <div className="max-h-[45vh] overflow-y-auto rounded-lg border border-border">
                   <Table>
                     <TableHeader>
-                      <TableRow className="border-slate-700 hover:bg-transparent">
-                        <TableHead className="text-slate-300">Ürün Adı</TableHead>
-                        <TableHead className="text-slate-300">Marka</TableHead>
-                        <TableHead className="text-slate-300">Birim</TableHead>
-                        <TableHead className="text-right text-slate-300">Birim Fiyat</TableHead>
-                        <TableHead className="text-right text-slate-300">KDV</TableHead>
+                      <TableRow className="border-border hover:bg-transparent">
+                        <TableHead className="text-foreground">Ürün Adı</TableHead>
+                        <TableHead className="text-foreground">Marka</TableHead>
+                        <TableHead className="text-foreground">Birim</TableHead>
+                        <TableHead className="text-right text-foreground">Birim Fiyat</TableHead>
+                        <TableHead className="text-right text-foreground">KDV</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {importResult.valid.map((r) => (
-                        <TableRow key={r.rowNumber} className="border-slate-700">
-                          <TableCell className="font-medium text-white">{r.name}</TableCell>
-                          <TableCell className="text-slate-300">{r.brand || '-'}</TableCell>
-                          <TableCell className="text-slate-300">{r.unit}</TableCell>
-                          <TableCell className="text-right text-slate-300">
+                        <TableRow key={r.rowNumber} className="border-border">
+                          <TableCell className="font-medium text-foreground">{r.name}</TableCell>
+                          <TableCell className="text-foreground">{r.brand || '-'}</TableCell>
+                          <TableCell className="text-foreground">{r.unit}</TableCell>
+                          <TableCell className="text-right text-foreground">
                             ₺{r.unit_price.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}
                           </TableCell>
-                          <TableCell className="text-right text-slate-300">%{r.vat_rate}</TableCell>
+                          <TableCell className="text-right text-foreground">%{r.vat_rate}</TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
                   </Table>
                 </div>
               ) : (
-                <div className="rounded-lg border border-slate-700 bg-slate-900/40 p-4 text-center text-sm text-slate-400">
+                <div className="rounded-lg border border-border bg-muted/50 p-4 text-center text-sm text-muted-foreground">
                   İçe aktarılacak geçerli ürün bulunamadı. Şablonu indirip doldurduğunuzdan emin olun.
                 </div>
               )}
 
               {importResult.errors.length > 0 && (
                 <div className="max-h-[20vh] overflow-y-auto rounded-lg border border-red-500/30 bg-red-500/5 p-3 text-sm">
-                  <p className="mb-2 font-medium text-red-400">Atlanacak satırlar:</p>
-                  <ul className="space-y-1 text-slate-300">
+                  <p className="mb-2 font-medium text-red-600 dark:text-red-400">Atlanacak satırlar:</p>
+                  <ul className="space-y-1 text-foreground">
                     {importResult.errors.map((err, i) => (
                       <li key={i}>
-                        <span className="text-slate-500">Satır {err.rowNumber}:</span> {err.message}
+                        <span className="text-muted-foreground">Satır {err.rowNumber}:</span> {err.message}
                       </li>
                     ))}
                   </ul>
@@ -530,7 +530,7 @@ export default function ProductsPage() {
               variant="ghost"
               onClick={() => setImportOpen(false)}
               disabled={importing}
-              className="text-slate-300"
+              className="text-foreground"
             >
               İptal
             </Button>
@@ -538,7 +538,7 @@ export default function ProductsPage() {
               type="button"
               onClick={handleImportConfirm}
               disabled={importing || !importResult || importResult.valid.length === 0}
-              className="bg-gradient-to-r from-emerald-500 to-cyan-500"
+              className="bg-emerald-700 text-white"
             >
               {importing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {importResult ? `İçe Aktar (${importResult.valid.length} ürün)` : 'İçe Aktar'}

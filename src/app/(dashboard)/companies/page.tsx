@@ -257,10 +257,10 @@ export default function CompaniesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Firmalar</h1>
-          <p className="mt-1 text-slate-400">Teklif verecek firmalarınızı yönetin</p>
+          <h1 className="text-3xl font-bold text-foreground">Firmalar</h1>
+          <p className="mt-1 text-muted-foreground">Teklif verecek firmalarınızı yönetin</p>
         </div>
-        <Button onClick={openCreateDialog} className="bg-gradient-to-r from-emerald-500 to-cyan-500">
+        <Button onClick={openCreateDialog} className="bg-emerald-700 text-white">
           <Plus className="mr-2 h-4 w-4" />
           Firma Ekle
         </Button>
@@ -268,20 +268,20 @@ export default function CompaniesPage() {
 
       {loading ? (
         <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       ) : companies.length === 0 ? (
-        <Card className="border-slate-700 bg-slate-800/50">
+        <Card className="border-border bg-card">
           <CardContent className="flex h-64 flex-col items-center justify-center text-center">
-            <Building2 className="mb-4 h-12 w-12 text-slate-500" />
-            <p className="text-lg text-slate-300">Henüz firma eklenmemiş</p>
-            <p className="text-sm text-slate-500">Teklif oluşturmak için en az bir firma ekleyin</p>
+            <Building2 className="mb-4 h-12 w-12 text-muted-foreground" />
+            <p className="text-lg text-foreground">Henüz firma eklenmemiş</p>
+            <p className="text-sm text-muted-foreground">Teklif oluşturmak için en az bir firma ekleyin</p>
           </CardContent>
         </Card>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {companies.map((company) => (
-            <Card key={company.id} className="border-slate-700 bg-slate-800/50">
+            <Card key={company.id} className="border-border bg-card">
               <CardHeader className="flex flex-row items-start justify-between">
                 <div className="flex items-center gap-3">
                   {company.logo_url ? (
@@ -293,21 +293,21 @@ export default function CompaniesPage() {
                       className="h-12 w-12 rounded-lg object-contain bg-white p-1"
                     />
                   ) : (
-                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-slate-700">
-                      <Building2 className="h-6 w-6 text-slate-400" />
+                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-muted">
+                      <Building2 className="h-6 w-6 text-muted-foreground" />
                     </div>
                   )}
                   <div>
-                    <CardTitle className="text-lg text-white">{company.title}</CardTitle>
+                    <CardTitle className="text-lg text-foreground">{company.title}</CardTitle>
                     <div className="mt-1 flex flex-wrap items-center gap-1">
                       <span className={`inline-block text-xs px-2 py-0.5 rounded-full ${
                         company.multiplier === 1
-                          ? 'bg-slate-600 text-slate-300'
-                          : 'bg-emerald-500/20 text-emerald-400'
+                          ? 'bg-muted text-foreground'
+                          : 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
                       }`}>
                         {getMultiplierLabel(company.multiplier)}
                       </span>
-                      <span className="inline-block text-xs px-2 py-0.5 rounded-full bg-slate-700 text-slate-300">
+                      <span className="inline-block text-xs px-2 py-0.5 rounded-full bg-muted text-foreground">
                         🎨 {getTemplateName(company.default_template_key || 'form')}
                       </span>
                     </div>
@@ -318,7 +318,7 @@ export default function CompaniesPage() {
                     variant="ghost"
                     size="icon"
                     onClick={() => openEditDialog(company)}
-                    className="text-slate-400 hover:text-white"
+                    className="text-muted-foreground hover:text-foreground"
                   >
                     <Pencil className="h-4 w-4" />
                   </Button>
@@ -326,13 +326,13 @@ export default function CompaniesPage() {
                     variant="ghost"
                     size="icon"
                     onClick={() => handleDelete(company.id)}
-                    className="text-slate-400 hover:text-red-400"
+                    className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
               </CardHeader>
-              <CardContent className="space-y-2 text-sm text-slate-400">
+              <CardContent className="space-y-2 text-sm text-muted-foreground">
                 {company.address && <p>{company.address}</p>}
                 {company.phone && <p>📞 {company.phone}</p>}
                 {company.email && <p>✉️ {company.email}</p>}
@@ -347,7 +347,7 @@ export default function CompaniesPage() {
                       className="h-12 w-auto max-w-[96px] object-contain bg-white rounded p-1"
                       frameClassName="h-12 w-16"
                     />
-                    <p className="text-emerald-400">Kaşe atanmış</p>
+                    <p className="text-emerald-700 dark:text-emerald-400">Kaşe atanmış</p>
                   </div>
                 )}
               </CardContent>
@@ -358,7 +358,7 @@ export default function CompaniesPage() {
 
       {/* Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto border-slate-700 bg-slate-800 text-white">
+        <DialogContent className="max-h-[90vh] overflow-y-auto border-border bg-card text-foreground">
           <DialogHeader>
             <DialogTitle>
               {editingCompany ? 'Firma Düzenle' : 'Yeni Firma Ekle'}
@@ -379,12 +379,12 @@ export default function CompaniesPage() {
                       className="h-16 w-16 rounded-lg object-contain bg-white p-1"
                     />
                   ) : (
-                    <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-slate-700">
-                      <Building2 className="h-8 w-8 text-slate-500" />
+                    <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-muted">
+                      <Building2 className="h-8 w-8 text-muted-foreground" />
                     </div>
                   )}
                   <label className="cursor-pointer">
-                    <Button type="button" variant="outline" className="border-slate-600" disabled={uploading} asChild>
+                    <Button type="button" variant="outline" className="border-border" disabled={uploading} asChild>
                       <span>
                         {uploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
                         Logo Yükle
@@ -395,7 +395,7 @@ export default function CompaniesPage() {
                 </div>
               </div>
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 Zorunlu alanlar: firma ünvanı ve kaşe. Diğer bilgiler girilirse teklif formunda görünür; boş bırakılırsa o kısımlar boş kalır.
               </p>
 
@@ -406,7 +406,7 @@ export default function CompaniesPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
-                  className="border-slate-600 bg-slate-700 text-white"
+                  className="border-border bg-muted text-foreground"
                 />
               </div>
 
@@ -416,7 +416,7 @@ export default function CompaniesPage() {
                   id="address"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="border-slate-600 bg-slate-700 text-white"
+                  className="border-border bg-muted text-foreground"
                   rows={2}
                 />
               </div>
@@ -428,7 +428,7 @@ export default function CompaniesPage() {
                     id="taxOffice"
                     value={taxOffice}
                     onChange={(e) => setTaxOffice(e.target.value)}
-                    className="border-slate-600 bg-slate-700 text-white"
+                    className="border-border bg-muted text-foreground"
                   />
                 </div>
                 <div className="space-y-2">
@@ -437,7 +437,7 @@ export default function CompaniesPage() {
                     id="taxNo"
                     value={taxNo}
                     onChange={(e) => setTaxNo(e.target.value)}
-                    className="border-slate-600 bg-slate-700 text-white"
+                    className="border-border bg-muted text-foreground"
                   />
                 </div>
               </div>
@@ -449,7 +449,7 @@ export default function CompaniesPage() {
                     id="phone"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="border-slate-600 bg-slate-700 text-white"
+                    className="border-border bg-muted text-foreground"
                   />
                 </div>
                 <div className="space-y-2">
@@ -459,7 +459,7 @@ export default function CompaniesPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="border-slate-600 bg-slate-700 text-white"
+                    className="border-border bg-muted text-foreground"
                   />
                 </div>
               </div>
@@ -470,17 +470,17 @@ export default function CompaniesPage() {
                   id="iban"
                   value={iban}
                   onChange={(e) => setIban(e.target.value)}
-                  className="border-slate-600 bg-slate-700 text-white"
+                  className="border-border bg-muted text-foreground"
                 />
               </div>
 
               <div className="space-y-2">
                 <Label>Fiyat Çarpanı</Label>
                 <Select value={multiplier} onValueChange={setMultiplier}>
-                  <SelectTrigger className="border-slate-600 bg-slate-700 text-white">
+                  <SelectTrigger className="border-border bg-muted text-foreground">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="max-h-72 border-slate-600 bg-slate-700">
+                  <SelectContent className="max-h-72 border-border bg-muted">
                     {(MULTIPLIERS.some((m) => m.value === multiplier)
                       ? MULTIPLIERS
                       : [
@@ -493,7 +493,7 @@ export default function CompaniesPage() {
                           ...MULTIPLIERS,
                         ]
                     ).map((m) => (
-                      <SelectItem key={m.value} value={m.value} className="text-white hover:bg-slate-600">
+                      <SelectItem key={m.value} value={m.value} className="text-foreground hover:bg-muted">
                         {m.label}
                       </SelectItem>
                     ))}
@@ -504,7 +504,7 @@ export default function CompaniesPage() {
               <div className="space-y-2">
                 <Label>Kaşe *</Label>
                 {signatureProfiles.length === 0 ? (
-                  <p className="text-sm text-amber-400">
+                  <p className="text-sm text-amber-700 dark:text-amber-400">
                     Önce <Link href="/signatures" className="underline">Kaşe</Link> sayfasından PNG veya JPG yükleyin. Firma kaydı için kaşe zorunludur.
                   </p>
                 ) : (
@@ -523,7 +523,7 @@ export default function CompaniesPage() {
                           className={`rounded-lg border p-2 text-left transition-colors ${
                             selected
                               ? 'border-emerald-500 bg-emerald-500/15'
-                              : 'border-slate-600 bg-slate-700/40 hover:border-slate-500'
+                              : 'border-border bg-muted hover:border-border'
                           }`}
                         >
                           <StampImage
@@ -532,7 +532,7 @@ export default function CompaniesPage() {
                             className="mx-auto h-16 w-auto max-w-full object-contain bg-white rounded p-1"
                             frameClassName="h-16"
                           />
-                          <span className="mt-1 block truncate text-xs text-slate-200" title={stampLabel}>
+                          <span className="mt-1 block truncate text-xs text-foreground" title={stampLabel}>
                             {stampLabel}
                           </span>
                         </button>
@@ -556,17 +556,17 @@ export default function CompaniesPage() {
                         aria-pressed={isSelected}
                         className={`relative rounded-lg border p-3 text-left transition-colors ${
                           isSelected
-                            ? 'border-emerald-500 ring-1 ring-emerald-500 bg-slate-700/60'
-                            : 'border-slate-600 bg-slate-700/30 hover:bg-slate-700/60'
+                            ? 'border-emerald-500 ring-1 ring-emerald-500 bg-muted'
+                            : 'border-border bg-muted hover:bg-muted'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
-                          <span className="text-sm font-medium text-white">{t.name}</span>
+                          <span className="text-sm font-medium text-foreground">{t.name}</span>
                           {isSelected && (
-                            <Check className="h-4 w-4 text-emerald-400" />
+                            <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
                           )}
                         </div>
-                        <p className="mt-1 line-clamp-1 text-xs text-slate-400">{t.description}</p>
+                        <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">{t.description}</p>
                       </button>
                     )
                   })}
@@ -578,14 +578,14 @@ export default function CompaniesPage() {
                 type="button"
                 variant="ghost"
                 onClick={() => setDialogOpen(false)}
-                className="text-slate-300"
+                className="text-foreground"
               >
                 İptal
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-gradient-to-r from-emerald-500 to-cyan-500"
+                className="bg-emerald-700 text-white"
               >
                 {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {editingCompany ? 'Güncelle' : 'Ekle'}

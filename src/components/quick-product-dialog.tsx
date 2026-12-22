@@ -100,7 +100,7 @@ export function QuickProductDialog({
         type="button"
         variant="outline"
         onClick={() => setOpen(true)}
-        className="shrink-0 border-slate-600 text-slate-200"
+        className="shrink-0 border-border text-foreground"
         title="Listede yoksa yeni ürün ekle"
       >
         <Plus className="mr-1 h-4 w-4" />
@@ -108,10 +108,10 @@ export function QuickProductDialog({
       </Button>
 
       <Dialog open={open} onOpenChange={(next) => !saving && setOpen(next)}>
-        <DialogContent className="border-slate-700 bg-slate-800 text-white sm:max-w-md">
+        <DialogContent className="border-border bg-card text-foreground sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Hızlı ürün ekle</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               Ürünler listesine kaydedilir ve hemen teklife eklenir. Sayfa yenilenmez.
             </DialogDescription>
           </DialogHeader>
@@ -123,7 +123,7 @@ export function QuickProductDialog({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Örn. Çelik Vida M8"
-                className="border-slate-600 bg-slate-700 text-white"
+                className="border-border bg-muted text-foreground"
                 autoFocus
               />
             </div>
@@ -133,19 +133,19 @@ export function QuickProductDialog({
                 value={brand}
                 onChange={(e) => setBrand(e.target.value)}
                 placeholder="İsteğe bağlı"
-                className="border-slate-600 bg-slate-700 text-white"
+                className="border-border bg-muted text-foreground"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label>Birim</Label>
                 <Select value={unit} onValueChange={setUnit}>
-                  <SelectTrigger className="border-slate-600 bg-slate-700 text-white">
+                  <SelectTrigger className="border-border bg-muted text-foreground">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="border-slate-600 bg-slate-700">
+                  <SelectContent className="border-border bg-muted">
                     {UNITS.map((item) => (
-                      <SelectItem key={item} value={item} className="text-white">
+                      <SelectItem key={item} value={item} className="text-foreground">
                         {item}
                       </SelectItem>
                     ))}
@@ -155,12 +155,12 @@ export function QuickProductDialog({
               <div className="space-y-1.5">
                 <Label>KDV %</Label>
                 <Select value={vatRate} onValueChange={setVatRate}>
-                  <SelectTrigger className="border-slate-600 bg-slate-700 text-white">
+                  <SelectTrigger className="border-border bg-muted text-foreground">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="border-slate-600 bg-slate-700">
+                  <SelectContent className="border-border bg-muted">
                     {VAT_RATES.map((rate) => (
-                      <SelectItem key={rate} value={String(rate)} className="text-white">
+                      <SelectItem key={rate} value={String(rate)} className="text-foreground">
                         %{rate}
                       </SelectItem>
                     ))}
@@ -177,7 +177,7 @@ export function QuickProductDialog({
                 value={unitPrice}
                 onChange={(e) => setUnitPrice(e.target.value)}
                 placeholder="0,00"
-                className="border-slate-600 bg-slate-700 text-white"
+                className="border-border bg-muted text-foreground"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault()
@@ -189,13 +189,13 @@ export function QuickProductDialog({
           </div>
 
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)} className="text-slate-300" disabled={saving}>
+            <Button variant="ghost" onClick={() => setOpen(false)} className="text-foreground" disabled={saving}>
               Vazgeç
             </Button>
             <Button
               onClick={handleSave}
               disabled={saving}
-              className="bg-gradient-to-r from-emerald-500 to-cyan-500"
+              className="bg-emerald-700 text-white"
             >
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
               Kaydet ve teklife ekle

@@ -423,7 +423,7 @@ export default function EditQuotePage() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     )
   }
@@ -431,7 +431,7 @@ export default function EditQuotePage() {
   if (!company) {
     return (
       <div className="space-y-4">
-        <p className="text-slate-300">Teklif bulunamadı.</p>
+        <p className="text-foreground">Teklif bulunamadı.</p>
         <Link href="/quotes"><Button variant="outline">Tekliflere dön</Button></Link>
       </div>
     )
@@ -441,19 +441,19 @@ export default function EditQuotePage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <Link href="/quotes" className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-white">
+          <Link href="/quotes" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft className="h-4 w-4" />
             Teklifler
           </Link>
-          <h1 className="mt-2 text-3xl font-bold text-white">Teklifi revize et</h1>
-          <p className="mt-1 text-slate-400">
+          <h1 className="mt-2 text-3xl font-bold text-foreground">Teklifi revize et</h1>
+          <p className="mt-1 text-muted-foreground">
             {quoteNo || params.id.slice(0, 8).toUpperCase()} · {customerLabel} · {company.title}
           </p>
         </div>
         <Button
           onClick={requestSave}
           disabled={saving}
-          className="bg-gradient-to-r from-emerald-500 to-cyan-500"
+          className="bg-emerald-700 text-white"
         >
           {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           Kaydet
@@ -461,42 +461,42 @@ export default function EditQuotePage() {
       </div>
 
       {dispatchedAt && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-400">
           Bu teklif sevk edilmiş. Kaydedince ekstre tutarı da yeni rakama döner.
         </div>
       )}
 
       {isLowest ? (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-200">
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
           {siblings.length > 0
             ? `Bu turun en düşük teklifi. Kalem, adet ve fiyat değişince diğer ${siblings.length} teklif firma çarpanına göre otomatik güncellenir.`
             : 'Bu turun en düşük teklifi. Turda başka teklif yok, yalnızca bu kayıt güncellenir.'}
           {siblings.some((row) => row.dispatched_at) ? ' Turda sevkli teklif de var.' : ''}
         </div>
       ) : (
-        <div className="rounded-xl border border-slate-600 bg-slate-800/60 px-4 py-3 text-sm text-slate-300">
+        <div className="rounded-xl border border-border bg-card px-4 py-3 text-sm text-foreground">
           En düşük teklif değil. Sadece bu firmanın birim fiyatını değiştirebilirsin; kalem ekleme/silme ve en düşük teklif kilitli.
         </div>
       )}
 
-      <Card className="border-slate-700 bg-slate-800/50">
+      <Card className="border-border bg-card">
         <CardHeader>
-          <CardTitle className="text-white">Kalemler</CardTitle>
+          <CardTitle className="text-foreground">Kalemler</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {isLowest && (
             <div className="flex flex-wrap gap-2">
               <Select value={selectedProductId} onValueChange={selectProduct}>
-                <SelectTrigger className="min-w-[220px] flex-1 border-slate-600 bg-slate-700 text-white">
+                <SelectTrigger className="min-w-[220px] flex-1 border-border bg-muted text-foreground">
                   <SelectValue placeholder="Ürün ekle..." />
                 </SelectTrigger>
-                <SelectContent className="max-h-64 border-slate-600 bg-slate-700">
+                <SelectContent className="max-h-64 border-border bg-muted">
                   {products.map((product) => (
                     <SelectItem
                       key={product.id}
                       value={product.id}
                       disabled={lines.some((line) => line.product_id === product.id)}
-                      className="text-white"
+                      className="text-foreground"
                     >
                       {product.name}{product.brand ? ` (${product.brand})` : ''} — {formatMoney(product.unit_price)}
                     </SelectItem>
@@ -511,24 +511,24 @@ export default function EditQuotePage() {
                 onChange={(e) => setSelectedUnitPrice(e.target.value)}
                 placeholder="Birim fiyat"
                 disabled={!selectedProductId}
-                className="w-36 border-slate-600 bg-slate-700 text-white placeholder:text-slate-500"
+                className="w-36 border-border bg-muted text-foreground placeholder:text-muted-foreground"
                 aria-label="Teklif birim fiyatı"
               />
-              <Button onClick={addProduct} className="bg-gradient-to-r from-emerald-500 to-cyan-500">
+              <Button onClick={addProduct} className="bg-emerald-700 text-white">
                 <Plus className="h-4 w-4" />
               </Button>
               <QuickProductDialog onCreated={addCreatedProduct} />
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-lg border border-slate-700">
+          <div className="overflow-x-auto rounded-lg border border-border">
             <Table>
               <TableHeader>
-                <TableRow className="border-slate-700 hover:bg-transparent">
-                  <TableHead className="text-slate-300">Ürün</TableHead>
-                  <TableHead className="w-28 text-slate-300">Miktar</TableHead>
-                  <TableHead className="w-36 text-right text-slate-300">Birim fiyat</TableHead>
-                  <TableHead className="text-right text-slate-300">Tutar</TableHead>
+                <TableRow className="border-border hover:bg-transparent">
+                  <TableHead className="text-foreground">Ürün</TableHead>
+                  <TableHead className="w-28 text-foreground">Miktar</TableHead>
+                  <TableHead className="w-36 text-right text-foreground">Birim fiyat</TableHead>
+                  <TableHead className="text-right text-foreground">Tutar</TableHead>
                   {isLowest && <TableHead className="w-12" />}
                 </TableRow>
               </TableHeader>
@@ -536,13 +536,13 @@ export default function EditQuotePage() {
                 {lines.map((line) => {
                   const amounts = quoteLineAmounts(line.unit_price_effective, line.quantity, line.vat_rate)
                   return (
-                    <TableRow key={line.id} className="border-slate-700">
-                      <TableCell className="text-white">
+                    <TableRow key={line.id} className="border-border">
+                      <TableCell className="text-foreground">
                         {line.product_name}
                         {line.product_brand && (
-                          <span className="ml-1 text-sm text-slate-400">({line.product_brand})</span>
+                          <span className="ml-1 text-sm text-muted-foreground">({line.product_brand})</span>
                         )}
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-muted-foreground">
                           {line.product_unit} · KDV %{line.vat_rate}
                           {line.catalog_price != null && (
                             <> · listede {formatMoney(line.catalog_price * multiplier)}</>
@@ -557,10 +557,10 @@ export default function EditQuotePage() {
                             step="0.01"
                             value={line.quantity}
                             onChange={(e) => updateLine(line.id, { quantity: parseFloat(e.target.value) || 0 })}
-                            className="border-slate-600 bg-slate-700 text-white"
+                            className="border-border bg-muted text-foreground"
                           />
                         ) : (
-                          <span className="text-slate-200">{line.quantity}</span>
+                          <span className="text-foreground">{line.quantity}</span>
                         )}
                       </TableCell>
                       <TableCell>
@@ -570,10 +570,10 @@ export default function EditQuotePage() {
                           step="0.01"
                           value={line.unit_price_effective}
                           onChange={(e) => updateLine(line.id, { unit_price_effective: parseFloat(e.target.value) || 0 })}
-                          className="border-slate-600 bg-slate-700 text-right text-white"
+                          className="border-border bg-muted text-right text-foreground"
                         />
                       </TableCell>
-                      <TableCell className="text-right font-medium text-white">
+                      <TableCell className="text-right font-medium text-foreground">
                         {formatMoney(amounts.line_total)}
                       </TableCell>
                       {isLowest && (
@@ -582,7 +582,7 @@ export default function EditQuotePage() {
                             variant="ghost"
                             size="icon"
                             onClick={() => removeLine(line.id)}
-                            className="text-slate-400 hover:text-red-400"
+                            className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
                           >
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -597,53 +597,53 @@ export default function EditQuotePage() {
 
           <div className="flex justify-end text-sm">
             <div className="space-y-1 text-right">
-              <p className="text-slate-400">Ara toplam {formatMoney(totals.subtotal)}</p>
-              <p className="text-slate-400">KDV {formatMoney(totals.vat_total)}</p>
-              <p className="text-lg font-semibold text-white">{formatMoney(totals.grand_total)}</p>
+              <p className="text-muted-foreground">Ara toplam {formatMoney(totals.subtotal)}</p>
+              <p className="text-muted-foreground">KDV {formatMoney(totals.vat_total)}</p>
+              <p className="text-lg font-semibold text-foreground">{formatMoney(totals.grand_total)}</p>
             </div>
           </div>
         </CardContent>
       </Card>
 
       {isLowest && siblings.length > 0 && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Yayılacak teklifler:{' '}
           {siblings.map((row) => row.company?.title || 'Firma').join(', ')}
         </p>
       )}
 
       <Dialog open={pricePrompt !== null} onOpenChange={(open) => !open && setPricePrompt(null)}>
-        <DialogContent className="border-slate-700 bg-slate-800 text-white sm:max-w-lg">
+        <DialogContent className="border-border bg-card text-foreground sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Ürün listesi de güncellensin mi?</DialogTitle>
-            <DialogDescription className="text-slate-400">
+            <DialogDescription className="text-muted-foreground">
               Teklifteki birim fiyat, ürünler listesindeki fiyattan farklı. Çarpan düşülmüş hali (1x) listeye yazılır.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2 text-sm">
             {pricePrompt?.map((row) => (
-              <div key={row.product_id} className="rounded-lg border border-slate-700 px-3 py-2">
-                <p className="text-white">{row.name}</p>
-                <p className="text-slate-400">
+              <div key={row.product_id} className="rounded-lg border border-border px-3 py-2">
+                <p className="text-foreground">{row.name}</p>
+                <p className="text-muted-foreground">
                   Listede {formatMoney(row.catalog)} → {formatMoney(row.next)}
                 </p>
               </div>
             ))}
           </div>
           <DialogFooter className="gap-2">
-            <Button variant="ghost" onClick={() => setPricePrompt(null)} className="text-slate-300">
+            <Button variant="ghost" onClick={() => setPricePrompt(null)} className="text-foreground">
               Vazgeç
             </Button>
             <Button
               variant="outline"
-              className="border-slate-600 text-slate-200"
+              className="border-border text-foreground"
               disabled={saving}
               onClick={() => save(false)}
             >
               Sadece teklifi kaydet
             </Button>
             <Button
-              className="bg-gradient-to-r from-emerald-500 to-cyan-500"
+              className="bg-emerald-700 text-white"
               disabled={saving}
               onClick={() => save(true)}
             >

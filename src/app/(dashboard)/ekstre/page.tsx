@@ -60,7 +60,7 @@ export default function EkstrePage() {
     <Suspense
       fallback={
         <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       }
     >
@@ -292,7 +292,7 @@ function EkstreContent() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     )
   }
@@ -301,9 +301,9 @@ function EkstreContent() {
     <div className="space-y-6 print:space-y-4">
       <div className="flex flex-col gap-4 print:hidden sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-400/80">Muhasebe</p>
-          <h1 className="mt-1 text-3xl font-bold text-white">Cari Ekstre</h1>
-          <p className="mt-1 text-slate-400">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-400">Muhasebe</p>
+          <h1 className="mt-1 text-3xl font-bold text-foreground">Cari Ekstre</h1>
+          <p className="mt-1 text-muted-foreground">
             {showDebtList
               ? 'Müşteri adı, kalan borç ve ödenmeyen sevklerin ortalama vadesi.'
               : 'Sayfada 20 müşteri ekstresi. Arama 3 harften sonra kısayoldur.'}
@@ -312,7 +312,7 @@ function EkstreContent() {
         <div className="flex flex-wrap gap-2">
           {focusCustomer && (
             <Link href="/ekstre">
-              <Button variant="outline" className="border-slate-600 text-slate-200">
+              <Button variant="outline" className="border-border text-foreground">
                 Tüm ekstreler
               </Button>
             </Link>
@@ -322,8 +322,8 @@ function EkstreContent() {
             variant="outline"
             className={
               showDebtList
-                ? 'border-amber-500/50 bg-amber-500/10 text-amber-200'
-                : 'border-slate-600 text-slate-200'
+                ? 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-400'
+                : 'border-border text-foreground'
             }
             onClick={() => setShowDebtList((open) => !open)}
             disabled={groups.length === 0}
@@ -335,7 +335,7 @@ function EkstreContent() {
             <Button
               type="button"
               variant="outline"
-              className="border-slate-600 text-slate-200"
+              className="border-border text-foreground"
               disabled={debtRows.length === 0}
               onClick={() => {
                 downloadDebtListExcel(debtRows, debtTotals)
@@ -362,20 +362,20 @@ function EkstreContent() {
       ) : (
       <>
       <div className="relative print:hidden">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Müşteri adı veya VKN — en az 3 karakter"
-          className="border-slate-600 bg-slate-800 pl-10 text-white placeholder:text-slate-500"
+          className="border-border bg-card pl-10 text-foreground placeholder:text-muted-foreground"
         />
         {query.trim().length > 0 && query.trim().length < 3 && (
-          <p className="mt-2 text-xs text-slate-500">Arama için 3 karakter yaz.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Arama için 3 karakter yaz.</p>
         )}
         {(searching || matches.length > 0) && query.trim().length >= 3 && (
-          <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-800 shadow-xl">
+          <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-border bg-card shadow-xl">
             {searching && (
-              <div className="flex items-center gap-2 px-3 py-3 text-sm text-slate-400">
+              <div className="flex items-center gap-2 px-3 py-3 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Aranıyor…
               </div>
@@ -389,14 +389,14 @@ function EkstreContent() {
                   setMatches([])
                   router.push(`/ekstre?musteri=${customer.id}`)
                 }}
-                className="flex w-full flex-col items-start gap-0.5 px-3 py-2.5 text-left hover:bg-slate-700/70"
+                className="flex w-full flex-col items-start gap-0.5 px-3 py-2.5 text-left hover:bg-muted"
               >
-                <span className="text-sm text-white">{customer.name}</span>
-                <span className="text-xs text-slate-400">VKN {customer.tax_no}</span>
+                <span className="text-sm text-foreground">{customer.name}</span>
+                <span className="text-xs text-muted-foreground">VKN {customer.tax_no}</span>
               </button>
             ))}
             {!searching && matches.length === 0 && (
-              <p className="px-3 py-3 text-sm text-slate-400">Eşleşen müşteri yok.</p>
+              <p className="px-3 py-3 text-sm text-muted-foreground">Eşleşen müşteri yok.</p>
             )}
           </div>
         )}
@@ -414,12 +414,12 @@ function EkstreContent() {
       )}
 
       {visibleGroups.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/40 px-6 py-16 text-center">
-          <BookOpen className="mx-auto h-10 w-10 text-slate-500" />
-          <p className="mt-4 text-lg text-slate-200">
+        <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
+          <BookOpen className="mx-auto h-10 w-10 text-muted-foreground" />
+          <p className="mt-4 text-lg text-foreground">
             {focusCustomer ? 'Bu müşteride sevk yok' : 'Henüz sevk yok'}
           </p>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Teklifler sayfasında ilgili turun en düşük teklifine Sevk basınca ekstre burada oluşur.
           </p>
           <Link href="/quotes">
@@ -438,19 +438,19 @@ function EkstreContent() {
             <div className="flex items-center justify-center gap-3 print:hidden">
               <Link
                 href={currentPage <= 2 ? '/ekstre' : `/ekstre?sayfa=${currentPage - 1}`}
-                className={`rounded-lg border border-slate-600 px-3 py-1.5 text-sm ${
-                  currentPage <= 1 ? 'pointer-events-none text-slate-600' : 'text-slate-200 hover:bg-slate-800'
+                className={`rounded-lg border border-border px-3 py-1.5 text-sm ${
+                  currentPage <= 1 ? 'pointer-events-none text-muted-foreground' : 'text-foreground hover:bg-muted'
                 }`}
               >
                 Önceki
               </Link>
-              <span className="text-sm text-slate-400">
+              <span className="text-sm text-muted-foreground">
                 Sayfa {currentPage} / {totalPages}
               </span>
               <Link
                 href={currentPage >= totalPages ? `/ekstre?sayfa=${currentPage}` : `/ekstre?sayfa=${currentPage + 1}`}
-                className={`rounded-lg border border-slate-600 px-3 py-1.5 text-sm ${
-                  currentPage >= totalPages ? 'pointer-events-none text-slate-600' : 'text-slate-200 hover:bg-slate-800'
+                className={`rounded-lg border border-border px-3 py-1.5 text-sm ${
+                  currentPage >= totalPages ? 'pointer-events-none text-muted-foreground' : 'text-foreground hover:bg-muted'
                 }`}
               >
                 Sonraki
@@ -523,10 +523,10 @@ function DebtListCard({
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-800/40 px-6 py-16 text-center">
-        <ScrollText className="mx-auto h-10 w-10 text-slate-500" />
-        <p className="mt-4 text-lg text-slate-200">Açık borç yok</p>
-        <p className="mt-1 text-sm text-slate-500">Ödenmemiş sevk kalmayınca liste boş kalır.</p>
+      <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
+        <ScrollText className="mx-auto h-10 w-10 text-muted-foreground" />
+        <p className="mt-4 text-lg text-foreground">Açık borç yok</p>
+        <p className="mt-1 text-sm text-muted-foreground">Ödenmemiş sevk kalmayınca liste boş kalır.</p>
       </div>
     )
   }
@@ -554,7 +554,7 @@ function DebtListCard({
 
       <div className="px-4 py-4 sm:px-6">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] border-collapse text-sm">
+          <table className="w-full min-w-[720px] border-collapse text-sm">
             <thead>
               <tr className="border-b border-stone-400/70 text-left text-[11px] uppercase tracking-wider text-stone-500">
                 <th className="py-2 pr-3 font-semibold">Müşteri</th>
@@ -623,9 +623,9 @@ function SummaryCard({
   accent?: boolean
 }) {
   return (
-    <div className={`rounded-xl border px-4 py-3 ${accent ? 'border-amber-500/30 bg-amber-500/10' : 'border-slate-700 bg-slate-800/50'}`}>
-      <p className="text-xs uppercase tracking-wider text-slate-400">{label}</p>
-      <p className={`mt-1 text-xl font-semibold ${accent ? 'text-amber-300' : 'text-white'}`}>{value}</p>
+    <div className={`rounded-xl border px-4 py-3 ${accent ? 'border-amber-500/30 bg-amber-500/10' : 'border-border bg-card'}`}>
+      <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className={`mt-1 text-xl font-semibold ${accent ? 'text-amber-700 dark:text-amber-400' : 'text-foreground'}`}>{value}</p>
     </div>
   )
 }
@@ -696,7 +696,7 @@ function StatementCard({
 
       <div className="px-4 py-4 sm:px-6">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-sm">
+          <table className="w-full min-w-[720px] border-collapse text-sm">
             <thead>
               <tr className="border-b border-stone-400/70 text-left text-[11px] uppercase tracking-wider text-stone-500">
                 <th className="py-2 pr-3 font-semibold">Tarih</th>
@@ -762,7 +762,7 @@ function StatementCard({
                       <button
                         type="button"
                         onClick={() => onTogglePaid(quote.id, true)}
-                        className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-medium text-emerald-50 hover:bg-emerald-800"
+                        className="rounded-full bg-emerald-700 px-2.5 py-0.5 text-[11px] font-medium text-emerald-50 hover:bg-emerald-800 text-white"
                       >
                         Ödendi
                       </button>

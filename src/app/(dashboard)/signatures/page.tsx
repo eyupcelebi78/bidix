@@ -244,13 +244,13 @@ export default function SignaturesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Kaşe Yönetimi</h1>
-          <p className="mt-1 text-slate-400">
+          <h1 className="text-3xl font-bold text-foreground">Kaşe Yönetimi</h1>
+          <p className="mt-1 text-muted-foreground">
             Kaşeyi PNG veya JPG olarak yükleyin. PDF yüklemek teklifte görünmez.
           </p>
         </div>
         {!editorOpen && (
-          <Button onClick={openCreateEditor} className="bg-gradient-to-r from-emerald-500 to-cyan-500">
+          <Button onClick={openCreateEditor} className="bg-emerald-700 text-white">
             <Plus className="mr-2 h-4 w-4" />
             Kaşe Ekle
           </Button>
@@ -258,12 +258,12 @@ export default function SignaturesPage() {
       </div>
 
       {editorOpen && (
-        <Card className="border-emerald-500/40 bg-slate-800/50">
+        <Card className="border-emerald-500/40 bg-card">
           <CardHeader className="flex flex-row items-start justify-between">
-            <CardTitle className="text-white">
+            <CardTitle className="text-foreground">
               {editingProfile ? 'Kaşe Düzenle' : 'Yeni Kaşe Ekle'}
             </CardTitle>
-            <Button type="button" variant="ghost" size="icon" onClick={closeEditor} className="text-slate-400">
+            <Button type="button" variant="ghost" size="icon" onClick={closeEditor} className="text-muted-foreground">
               <X className="h-4 w-4" />
             </Button>
           </CardHeader>
@@ -275,7 +275,7 @@ export default function SignaturesPage() {
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   placeholder="Örn. ORC Grup kaşesi"
-                  className="border-slate-600 bg-slate-700 text-white placeholder:text-slate-500"
+                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
                 />
               </div>
 
@@ -289,7 +289,7 @@ export default function SignaturesPage() {
                     <Button
                       type="button"
                       variant="outline"
-                      className="border-slate-600"
+                      className="border-border"
                       disabled={uploadingStamp}
                       onClick={() => fileInputRef.current?.click()}
                     >
@@ -307,7 +307,7 @@ export default function SignaturesPage() {
                       className="hidden"
                       onChange={handleStampUpload}
                     />
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       Telefon fotoğrafı veya tarama olabilir. PDF, Excel veya Word kabul edilmez.
                     </p>
                   </div>
@@ -320,9 +320,9 @@ export default function SignaturesPage() {
                   Bu kaşe hangi firmalarda kullanılacak?
                 </Label>
                 {companies.length === 0 ? (
-                  <p className="text-sm italic text-slate-500">Henüz firma eklenmemiş</p>
+                  <p className="text-sm italic text-muted-foreground">Henüz firma eklenmemiş</p>
                 ) : (
-                  <div className="max-h-56 space-y-2 overflow-y-auto rounded-lg border border-slate-600 p-3">
+                  <div className="max-h-56 space-y-2 overflow-y-auto rounded-lg border border-border p-3">
                     {companies.map((company) => {
                       const otherStamp = company.signature_profile_id
                         && company.signature_profile_id !== editingProfile?.id
@@ -332,21 +332,21 @@ export default function SignaturesPage() {
                           className={`flex cursor-pointer items-center gap-3 rounded-lg p-2 transition-colors ${
                             selectedCompanyIds.includes(company.id)
                               ? 'border border-emerald-500/50 bg-emerald-500/20'
-                              : 'border border-transparent bg-slate-700/50 hover:bg-slate-700'
+                              : 'border border-transparent bg-muted hover:bg-muted'
                           }`}
                         >
                           <input
                             type="checkbox"
                             checked={selectedCompanyIds.includes(company.id)}
                             onChange={() => toggleCompanySelection(company.id)}
-                            className="h-4 w-4 flex-shrink-0 rounded border-slate-500 bg-slate-700 text-emerald-500 focus:ring-emerald-500"
+                            className="h-4 w-4 flex-shrink-0 rounded border-border bg-muted text-emerald-500 focus:ring-emerald-500"
                           />
                           <div className="min-w-0 flex-1">
-                            <span className="block truncate text-sm text-white" title={company.title}>
+                            <span className="block truncate text-sm text-foreground" title={company.title}>
                               {company.title}
                             </span>
                             {otherStamp && (
-                              <span className="block text-xs text-amber-400">
+                              <span className="block text-xs text-amber-700 dark:text-amber-400">
                                 Başka kaşesi var — seçerseniz bu kaşeye geçer
                               </span>
                             )}
@@ -354,8 +354,8 @@ export default function SignaturesPage() {
                           <span
                             className={`flex-shrink-0 rounded px-2 py-0.5 text-xs ${
                               company.multiplier === 1
-                                ? 'bg-slate-600 text-slate-300'
-                                : 'bg-purple-500/20 text-purple-400'
+                                ? 'bg-muted text-foreground'
+                                : 'bg-purple-500/20 text-purple-700 dark:text-purple-400'
                             }`}
                           >
                             x{company.multiplier}
@@ -368,13 +368,13 @@ export default function SignaturesPage() {
               </div>
 
               <div className="flex justify-end gap-2">
-                <Button type="button" variant="ghost" onClick={closeEditor} className="text-slate-300">
+                <Button type="button" variant="ghost" onClick={closeEditor} className="text-foreground">
                   İptal
                 </Button>
                 <Button
                   type="submit"
                   disabled={saving || uploadingStamp}
-                  className="bg-gradient-to-r from-emerald-500 to-cyan-500"
+                  className="bg-emerald-700 text-white"
                 >
                   {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {editingProfile ? 'Kaydet' : 'Ekle'}
@@ -387,14 +387,14 @@ export default function SignaturesPage() {
 
       {loading ? (
         <div className="flex h-64 items-center justify-center">
-          <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
       ) : profiles.length === 0 && !editorOpen ? (
-        <Card className="border-slate-700 bg-slate-800/50">
+        <Card className="border-border bg-card">
           <CardContent className="flex h-64 flex-col items-center justify-center text-center">
-            <Stamp className="mb-4 h-12 w-12 text-slate-500" />
-            <p className="text-lg text-slate-300">Henüz kaşe eklenmemiş</p>
-            <p className="text-sm text-slate-500">PDF&apos;lerde görünecek kaşe için PNG veya JPG yükleyin</p>
+            <Stamp className="mb-4 h-12 w-12 text-muted-foreground" />
+            <p className="text-lg text-foreground">Henüz kaşe eklenmemiş</p>
+            <p className="text-sm text-muted-foreground">PDF&apos;lerde görünecek kaşe için PNG veya JPG yükleyin</p>
           </CardContent>
         </Card>
       ) : (
@@ -403,11 +403,11 @@ export default function SignaturesPage() {
             const linkedCompanies = getLinkedCompanies(profile.id)
             const broken = isNonDisplayableStampUrl(profile.stamp_image_url)
             return (
-              <Card key={profile.id} className="border-slate-700 bg-slate-800/50">
+              <Card key={profile.id} className="border-border bg-card">
                 <CardHeader className="flex flex-row items-start justify-between">
                   <div>
-                    <CardTitle className="text-lg text-white">{profileTitle(profile)}</CardTitle>
-                    <p className="text-sm text-slate-400">
+                    <CardTitle className="text-lg text-foreground">{profileTitle(profile)}</CardTitle>
+                    <p className="text-sm text-muted-foreground">
                       {broken
                         ? 'Görsel bozuk — yeniden yükleyin'
                         : linkedCompanies.length > 1
@@ -420,7 +420,7 @@ export default function SignaturesPage() {
                       variant="ghost"
                       size="icon"
                       onClick={() => openEditEditor(profile)}
-                      className="text-slate-400 hover:text-white"
+                      className="text-muted-foreground hover:text-foreground"
                     >
                       <Pencil className="h-4 w-4" />
                     </Button>
@@ -428,7 +428,7 @@ export default function SignaturesPage() {
                       variant="ghost"
                       size="icon"
                       onClick={() => handleDelete(profile.id)}
-                      className="text-slate-400 hover:text-red-400"
+                      className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -437,19 +437,19 @@ export default function SignaturesPage() {
                 <CardContent className="space-y-4">
                   <StampImage src={profile.stamp_image_url} alt={profileTitle(profile)} />
 
-                  <div className="border-t border-slate-700 pt-3">
-                    <p className="mb-2 flex items-center gap-1 text-xs text-slate-500">
+                  <div className="border-t border-border pt-3">
+                    <p className="mb-2 flex items-center gap-1 text-xs text-muted-foreground">
                       <Building2 className="h-3 w-3" />
                       Bağlı Firmalar
                     </p>
                     {linkedCompanies.length === 0 ? (
-                      <p className="text-xs italic text-slate-600">Henüz firma atanmadı</p>
+                      <p className="text-xs italic text-muted-foreground">Henüz firma atanmadı</p>
                     ) : (
                       <div className="flex flex-wrap gap-1">
                         {linkedCompanies.map((company) => (
                           <Badge
                             key={company.id}
-                            className="max-w-full bg-emerald-500/20 text-xs text-emerald-400"
+                            className="max-w-full bg-emerald-500/20 text-xs text-emerald-700 dark:text-emerald-400"
                             title={company.title}
                           >
                             <span className="block max-w-[200px] truncate">{company.title}</span>

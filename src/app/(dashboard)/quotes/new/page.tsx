@@ -565,7 +565,7 @@ export default function NewQuotePage() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     )
   }
@@ -573,30 +573,30 @@ export default function NewQuotePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-white">Teklif Oluştur</h1>
-        <p className="mt-1 text-slate-400">Yeni bir teklif oluşturun ve PDF olarak indirin</p>
+        <h1 className="text-3xl font-bold text-foreground">Teklif Oluştur</h1>
+        <p className="mt-1 text-muted-foreground">Yeni bir teklif oluşturun ve PDF olarak indirin</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left Column - Form */}
         <div className="lg:col-span-2 space-y-6">
           {/* Customer Info */}
-          <Card className="border-slate-700 bg-slate-800/50">
+          <Card className="border-border bg-card">
             <CardHeader>
-              <CardTitle className="text-white">Müşteri</CardTitle>
+              <CardTitle className="text-foreground">Müşteri</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-sm text-slate-400">
+              <p className="text-sm text-muted-foreground">
                 Kayıtlı müşteriyi ara ve seç. İlk kez teklif veriyorsan adı ve vergi numarasını gir — sonraki tekliflerde geçmişi buradan takip edilir.
               </p>
 
               {selectedCustomer ? (
                 <div className="flex items-start justify-between gap-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3">
                   <div className="min-w-0">
-                    <p className="font-medium text-white break-words">{selectedCustomer.name}</p>
-                    <p className="text-sm text-slate-400">VKN: {selectedCustomer.tax_no}</p>
+                    <p className="font-medium text-foreground break-words">{selectedCustomer.name}</p>
+                    <p className="text-sm text-muted-foreground">VKN: {selectedCustomer.tax_no}</p>
                     {(selectedCustomer.phone || selectedCustomer.email) && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         {[selectedCustomer.phone, selectedCustomer.email].filter(Boolean).join(' · ')}
                       </p>
                     )}
@@ -606,7 +606,7 @@ export default function NewQuotePage() {
                     variant="ghost"
                     size="sm"
                     onClick={clearCustomer}
-                    className="shrink-0 text-slate-300 hover:text-white"
+                    className="shrink-0 text-foreground hover:text-foreground"
                   >
                     <X className="mr-1 h-4 w-4" />
                     Değiştir
@@ -615,9 +615,9 @@ export default function NewQuotePage() {
               ) : (
                 <>
                   <div className="relative space-y-2">
-                    <Label className="text-slate-200">Müşteri adı *</Label>
+                    <Label className="text-foreground">Müşteri adı *</Label>
                     <div className="relative">
-                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                      <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         value={customerQuery}
                         onChange={(e) => {
@@ -627,20 +627,20 @@ export default function NewQuotePage() {
                         }}
                         onFocus={() => setShowSuggestions(true)}
                         placeholder="İsim veya vergi no ile ara..."
-                        className="border-slate-600 bg-slate-700 pl-10 text-white placeholder:text-slate-500"
+                        className="border-border bg-muted pl-10 text-foreground placeholder:text-muted-foreground"
                       />
                     </div>
                     {showSuggestions && matchingCustomers.length > 0 && (
-                      <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-slate-600 bg-slate-800 shadow-xl">
+                      <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border border-border bg-card shadow-xl">
                         {matchingCustomers.map((c) => (
                           <button
                             key={c.id}
                             type="button"
                             onClick={() => pickCustomer(c)}
-                            className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-slate-700"
+                            className="flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left hover:bg-muted"
                           >
-                            <span className="text-sm text-white">{c.name}</span>
-                            <span className="text-xs text-slate-400">VKN: {c.tax_no}</span>
+                            <span className="text-sm text-foreground">{c.name}</span>
+                            <span className="text-xs text-muted-foreground">VKN: {c.tax_no}</span>
                           </button>
                         ))}
                       </div>
@@ -648,15 +648,15 @@ export default function NewQuotePage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-slate-200">Vergi numarası *</Label>
+                    <Label className="text-foreground">Vergi numarası *</Label>
                     <Input
                       value={customerTaxNo}
                       onChange={(e) => setCustomerTaxNo(e.target.value)}
                       placeholder="İlk teklifte zorunlu — sonraki seferlerde hatırlanır"
-                      className="border-slate-600 bg-slate-700 text-white placeholder:text-slate-500"
+                      className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
                     />
                     {customerTaxNo && customers.some((c) => c.tax_no === normalizeTaxNo(customerTaxNo)) && (
-                      <p className="text-xs text-emerald-400">
+                      <p className="text-xs text-emerald-700 dark:text-emerald-400">
                         Bu VKN kayıtlı. Teklif, mevcut müşteriye bağlanacak.
                       </p>
                     )}
@@ -666,37 +666,37 @@ export default function NewQuotePage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label className="text-slate-200">WhatsApp</Label>
+                  <Label className="text-foreground">WhatsApp</Label>
                   <Input
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
                     placeholder="05xx xxx xx xx"
-                    className="border-slate-600 bg-slate-700 text-white placeholder:text-slate-500"
+                    className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-slate-200">E-posta</Label>
+                  <Label className="text-foreground">E-posta</Label>
                   <Input
                     type="email"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="musteri@firma.com"
-                    className="border-slate-600 bg-slate-700 text-white placeholder:text-slate-500"
+                    className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
                   />
                 </div>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-muted-foreground">
                 İsteğe bağlı. Teklifler sayfasından WhatsApp veya e-posta ile göndermek için kullanılır.
               </p>
             </CardContent>
           </Card>
 
           {/* Product Selection */}
-          <Card className="border-slate-700 bg-slate-800/50">
+          <Card className="border-border bg-card">
             <CardHeader>
-              <CardTitle className="text-white">Ürünler</CardTitle>
+              <CardTitle className="text-foreground">Ürünler</CardTitle>
               {activeCustomerId && (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-muted-foreground">
                   {loadingLastPrices
                     ? 'Bu müşteriye verilen son fiyatlar yükleniyor…'
                     : Object.keys(lastPrices).length > 0
@@ -709,17 +709,17 @@ export default function NewQuotePage() {
               {/* Add Product */}
               <div className="flex flex-wrap gap-2">
                 <Select value={selectedProductId} onValueChange={selectProduct}>
-                  <SelectTrigger className="min-w-[220px] flex-1 border-slate-600 bg-slate-700 text-white">
+                  <SelectTrigger className="min-w-[220px] flex-1 border-border bg-muted text-foreground">
                     <SelectValue placeholder="Ürün seçin..." />
                   </SelectTrigger>
-                  <SelectContent className="border-slate-600 bg-slate-700 max-h-64">
+                  <SelectContent className="border-border bg-muted max-h-64">
                     {products.map((product) => {
                       const last = getLastPrice(product)
                       return (
                       <SelectItem 
                         key={product.id} 
                         value={product.id} 
-                        className="text-white hover:bg-slate-600"
+                        className="text-foreground hover:bg-muted"
                         disabled={items.some(i => i.product_id === product.id)}
                       >
                         {product.name} {product.brand && `(${product.brand})`} — ₺{formatMoney(product.unit_price)}
@@ -737,10 +737,10 @@ export default function NewQuotePage() {
                   onChange={(e) => setSelectedUnitPrice(e.target.value)}
                   placeholder="Birim fiyat"
                   disabled={!selectedProductId}
-                  className="w-36 border-slate-600 bg-slate-700 text-white placeholder:text-slate-500"
+                  className="w-36 border-border bg-muted text-foreground placeholder:text-muted-foreground"
                   aria-label="Teklif birim fiyatı"
                 />
-                <Button onClick={addItem} className="bg-gradient-to-r from-emerald-500 to-cyan-500">
+                <Button onClick={addItem} className="bg-emerald-700 text-white">
                   <Plus className="h-4 w-4" />
                 </Button>
                 <QuickProductDialog onCreated={addCreatedProduct} />
@@ -748,16 +748,16 @@ export default function NewQuotePage() {
 
               {/* Items Table */}
               {items.length > 0 && (
-                <div className="rounded-lg border border-slate-700 overflow-hidden">
+                <div className="rounded-lg border border-border overflow-hidden">
                   <Table>
                     <TableHeader>
-                      <TableRow className="border-slate-700 hover:bg-transparent">
-                        <TableHead className="text-slate-300">Ürün</TableHead>
-                        <TableHead className="text-slate-300 w-24">Miktar</TableHead>
-                        <TableHead className="text-slate-300">Birim</TableHead>
-                        <TableHead className="text-right text-slate-300">Birim Fiyat</TableHead>
-                        <TableHead className="text-right text-slate-300">Son 1x en düşük</TableHead>
-                        <TableHead className="text-right text-slate-300">Tutar</TableHead>
+                      <TableRow className="border-border hover:bg-transparent">
+                        <TableHead className="text-foreground">Ürün</TableHead>
+                        <TableHead className="text-foreground w-24">Miktar</TableHead>
+                        <TableHead className="text-foreground">Birim</TableHead>
+                        <TableHead className="text-right text-foreground">Birim Fiyat</TableHead>
+                        <TableHead className="text-right text-foreground">Son 1x en düşük</TableHead>
+                        <TableHead className="text-right text-foreground">Tutar</TableHead>
                         <TableHead className="w-12"></TableHead>
                       </TableRow>
                     </TableHeader>
@@ -767,14 +767,14 @@ export default function NewQuotePage() {
                         const delta = last ? item.unitPrice - last.unitPrice : 0
                         const catalogDelta = item.unitPrice - item.product.unit_price
                         return (
-                        <TableRow key={item.product_id} className="border-slate-700">
-                          <TableCell className="text-white">
+                        <TableRow key={item.product_id} className="border-border">
+                          <TableCell className="text-foreground">
                             {item.product.name}
                             {item.product.brand && (
-                              <span className="text-slate-400 text-sm ml-1">({item.product.brand})</span>
+                              <span className="text-muted-foreground text-sm ml-1">({item.product.brand})</span>
                             )}
                             {Math.abs(catalogDelta) >= 0.005 && (
-                              <div className="text-xs text-slate-500">
+                              <div className="text-xs text-muted-foreground">
                                 listede ₺{formatMoney(item.product.unit_price)}
                               </div>
                             )}
@@ -786,10 +786,10 @@ export default function NewQuotePage() {
                               step="0.01"
                               value={item.quantity}
                               onChange={(e) => updateQuantity(item.product_id, parseFloat(e.target.value) || 0)}
-                              className="w-20 border-slate-600 bg-slate-700 text-white"
+                              className="w-20 border-border bg-muted text-foreground"
                             />
                           </TableCell>
-                          <TableCell className="text-slate-300">{item.product.unit}</TableCell>
+                          <TableCell className="text-foreground">{item.product.unit}</TableCell>
                           <TableCell className="text-right">
                             <Input
                               type="number"
@@ -797,7 +797,7 @@ export default function NewQuotePage() {
                               step="0.01"
                               value={item.unitPrice}
                               onChange={(e) => updateUnitPrice(item.product_id, parseFloat(e.target.value) || 0)}
-                              className="ml-auto w-28 border-slate-600 bg-slate-700 text-right text-white"
+                              className="ml-auto w-28 border-border bg-muted text-right text-foreground"
                               aria-label={`${item.product.name} birim fiyat`}
                             />
                           </TableCell>
@@ -809,14 +809,14 @@ export default function NewQuotePage() {
                                 className="text-xs hover:opacity-80"
                                 title="Bu fiyatı kullan"
                               >
-                                <div className="flex items-center justify-end gap-1 text-amber-300">
+                                <div className="flex items-center justify-end gap-1 text-amber-700 dark:text-amber-400">
                                   <History className="h-3 w-3" />
                                   ₺{formatMoney(last.unitPrice)}
                                 </div>
-                                <div className="text-slate-500">
+                                <div className="text-muted-foreground">
                                   {formatShortDate(last.quotedAt)}
                                   {delta !== 0 && (
-                                    <span className={delta > 0 ? ' text-red-400' : ' text-emerald-400'}>
+                                    <span className={delta > 0 ? ' text-red-600 dark:text-red-400' : ' text-emerald-700 dark:text-emerald-400'}>
                                       {' '}
                                       {delta > 0 ? '+' : ''}{formatMoney(delta)}
                                     </span>
@@ -824,10 +824,10 @@ export default function NewQuotePage() {
                                 </div>
                               </button>
                             ) : (
-                              <span className="text-xs text-slate-600">—</span>
+                              <span className="text-xs text-muted-foreground">—</span>
                             )}
                           </TableCell>
-                          <TableCell className="text-right text-white font-medium">
+                          <TableCell className="text-right text-foreground font-medium">
                             ₺{formatMoney(item.unitPrice * item.quantity)}
                           </TableCell>
                           <TableCell>
@@ -835,7 +835,7 @@ export default function NewQuotePage() {
                               variant="ghost"
                               size="icon"
                               onClick={() => removeItem(item.product_id)}
-                              className="text-slate-400 hover:text-red-400"
+                              className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -849,7 +849,7 @@ export default function NewQuotePage() {
               )}
 
               {items.length === 0 && (
-                <div className="text-center py-8 text-slate-500">
+                <div className="text-center py-8 text-muted-foreground">
                   Henüz ürün eklenmedi. Yukarıdan ürün seçerek başlayın.
                 </div>
               )}
@@ -861,20 +861,20 @@ export default function NewQuotePage() {
         {/* Right Column - Summary & Actions */}
         <div className="space-y-6">
           {/* Totals */}
-          <Card className="border-slate-700 bg-slate-800/50">
+          <Card className="border-border bg-card">
             <CardHeader>
-              <CardTitle className="text-white">Özet (Baz Fiyat)</CardTitle>
+              <CardTitle className="text-foreground">Özet (Baz Fiyat)</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between text-foreground">
                 <span>Ara Toplam:</span>
                 <span>₺{displayTotals.subtotal.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</span>
               </div>
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between text-foreground">
                 <span>KDV:</span>
                 <span>₺{displayTotals.vatTotal.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</span>
               </div>
-              <div className="border-t border-slate-700 pt-3 flex justify-between text-lg font-bold text-white">
+              <div className="border-t border-border pt-3 flex justify-between text-lg font-bold text-foreground">
                 <span>Genel Toplam:</span>
                 <span>₺{displayTotals.grandTotal.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}</span>
               </div>
@@ -882,15 +882,15 @@ export default function NewQuotePage() {
           </Card>
 
           {/* Generate Buttons */}
-          <Card className="border-slate-700 bg-slate-800/50">
+          <Card className="border-border bg-card">
             <CardHeader>
-              <CardTitle className="text-white">Teklif Oluştur</CardTitle>
+              <CardTitle className="text-foreground">Teklif Oluştur</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {companies.length === 0 ? (
                 <div className="text-center py-4">
-                  <Building2 className="mx-auto h-8 w-8 text-slate-500 mb-2" />
-                  <p className="text-slate-400 text-sm">Önce firma eklemeniz gerekiyor</p>
+                  <Building2 className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
+                  <p className="text-muted-foreground text-sm">Önce firma eklemeniz gerekiyor</p>
                 </div>
               ) : (
                 <>
@@ -917,9 +917,9 @@ export default function NewQuotePage() {
                       disabled={generating !== null || items.length === 0}
                       className={`h-auto min-h-11 w-full items-start justify-between gap-3 whitespace-normal px-3 py-2.5 text-left ${
                         company.multiplier === 1
-                          ? 'bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600'
+                          ? 'bg-emerald-700 hover:bg-emerald-800'
                           : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'
-                      }`}
+                      } text-white`}
                     >
                       <span className="flex min-w-0 flex-1 items-start gap-2">
                         {generating === company.id ? (

@@ -89,13 +89,13 @@ const SAMPLE_QUOTE_DATA: QuoteData = {
 const getTemplateColor = (key: string) => {
   switch (key) {
     case 'form': return 'bg-slate-200 text-slate-800'
-    case 'modern': return 'bg-emerald-500/20 text-emerald-400'
-    case 'classic': return 'bg-amber-500/20 text-amber-400'
-    case 'minimal': return 'bg-purple-500/20 text-purple-400'
-    case 'corporate': return 'bg-blue-500/20 text-blue-400'
-    case 'elegant': return 'bg-yellow-500/20 text-yellow-400'
-    case 'bold': return 'bg-orange-500/20 text-orange-400'
-    default: return 'bg-slate-500/20 text-slate-400'
+    case 'modern': return 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
+    case 'classic': return 'bg-amber-500/20 text-amber-700 dark:text-amber-400'
+    case 'minimal': return 'bg-purple-500/20 text-purple-700 dark:text-purple-400'
+    case 'corporate': return 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
+    case 'elegant': return 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
+    case 'bold': return 'bg-orange-500/20 text-orange-700 dark:text-orange-400'
+    default: return 'bg-muted text-muted-foreground'
   }
 }
 
@@ -123,8 +123,8 @@ export default function TemplatesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-white">Şablonlar</h1>
-          <p className="mt-1 text-slate-400">
+          <h1 className="text-3xl font-bold text-foreground">Şablonlar</h1>
+          <p className="mt-1 text-muted-foreground">
             Teklif tasarımlarınızı seçin — firmalarınıza şablon atayın
           </p>
         </div>
@@ -136,13 +136,13 @@ export default function TemplatesPage() {
           return (
             <Card
               key={t.key}
-              className={`border-slate-700 bg-slate-800/50 overflow-hidden group transition-shadow ${
+              className={`border-border bg-card overflow-hidden group transition-shadow ${
                 isSelected ? 'ring-2 ring-emerald-500' : ''
               }`}
             >
               {/* Önizleme alanı - tıklanabilir */}
               <div
-                className="relative h-48 bg-gradient-to-br from-slate-700 to-slate-800 flex items-center justify-center cursor-pointer overflow-hidden"
+                className="relative h-48 bg-muted flex items-center justify-center cursor-pointer overflow-hidden"
                 onClick={() => handlePreview(t)}
               >
                 {/* Mini önizleme iframe */}
@@ -164,7 +164,7 @@ export default function TemplatesPage() {
 
                 {/* Hover overlay */}
                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <div className="flex items-center gap-2 text-white font-medium">
+                  <div className="flex items-center gap-2 text-foreground font-medium">
                     <Eye className="h-5 w-5" />
                     <span>Önizle</span>
                   </div>
@@ -173,7 +173,7 @@ export default function TemplatesPage() {
 
               <CardHeader className="flex flex-row items-start justify-between pb-2">
                 <div>
-                  <CardTitle className="text-lg text-white">{t.name}</CardTitle>
+                  <CardTitle className="text-lg text-foreground">{t.name}</CardTitle>
                   <div className="mt-1 flex items-center gap-2">
                     <Badge className={getTemplateColor(t.key)}>{t.name}</Badge>
                   </div>
@@ -181,13 +181,13 @@ export default function TemplatesPage() {
               </CardHeader>
 
               <CardContent>
-                <p className="mb-3 text-sm text-slate-400">{t.description}</p>
+                <p className="mb-3 text-sm text-muted-foreground">{t.description}</p>
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => handlePreview(t)}
-                    className="flex-1 border-slate-600 text-slate-300 hover:bg-slate-700"
+                    className="flex-1 border-border text-foreground hover:bg-muted"
                   >
                     <Eye className="mr-1 h-3 w-3" />
                     Önizle
@@ -198,8 +198,8 @@ export default function TemplatesPage() {
                     className={`flex-1 ${
                       isSelected
                         ? 'bg-emerald-700 hover:bg-emerald-800'
-                        : 'bg-gradient-to-r from-emerald-500 to-cyan-500'
-                    }`}
+                        : 'bg-emerald-700'
+                    } text-white`}
                   >
                     {isSelected ? (
                       <>
@@ -222,17 +222,17 @@ export default function TemplatesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4">
           <div className="relative w-full max-w-5xl h-[90vh] bg-white rounded-lg overflow-hidden shadow-2xl">
             {/* Header */}
-            <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between bg-slate-900 px-4 py-3">
+            <div className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between bg-background px-4 py-3">
               <div className="flex items-center gap-3">
-                <FileText className="h-5 w-5 text-emerald-400" />
-                <span className="font-medium text-white">{previewTemplateName} - Önizleme</span>
-                <Badge className="bg-emerald-500/20 text-emerald-400">Örnek Veri</Badge>
+                <FileText className="h-5 w-5 text-emerald-700 dark:text-emerald-400" />
+                <span className="font-medium text-foreground">{previewTemplateName} - Önizleme</span>
+                <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-400">Örnek Veri</Badge>
               </div>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setPreviewOpen(false)}
-                className="text-slate-400 hover:text-white hover:bg-slate-700"
+                className="text-muted-foreground hover:text-foreground hover:bg-muted"
               >
                 <X className="h-5 w-5" />
               </Button>
