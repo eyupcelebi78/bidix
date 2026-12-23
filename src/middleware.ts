@@ -32,7 +32,7 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   // Protected routes
-  const protectedPaths = ['/dashboard', '/products', '/companies', '/signatures', '/templates', '/quotes', '/ekstre', '/icerik']
+  const protectedPaths = ['/dashboard', '/products', '/companies', '/signatures', '/templates', '/quotes', '/ekstre', '/icerik', '/instagram']
   const isProtectedPath = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))
 
   if (isProtectedPath && !user) {

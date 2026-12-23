@@ -15,6 +15,7 @@ import {
   FileStack,
   BookOpen,
   Newspaper,
+  Instagram,
   LogOut,
   Menu,
   X
@@ -53,7 +54,9 @@ export function Sidebar() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const items = isAdmin ? [...navItems, { href: '/icerik', label: 'İçerik', icon: Newspaper }] : navItems
+  const items = isAdmin
+    ? [...navItems, { href: '/icerik', label: 'İçerik', icon: Newspaper }, { href: '/instagram', label: 'Instagram', icon: Instagram }]
+    : navItems
 
   const handleLogout = async () => {
     await supabase.auth.signOut()

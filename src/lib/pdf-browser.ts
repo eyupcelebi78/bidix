@@ -9,6 +9,8 @@ let browserPromise: Promise<Browser> | null = null
 async function launch(): Promise<Browser> {
   const { chromium } = await import('playwright')
   const browser = await chromium.launch({
+    // Yerel geliştirmede farklı bir Chromium kullanmak için (üretimde boş)
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH || undefined,
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
   })
   browser.on('disconnected', () => {
