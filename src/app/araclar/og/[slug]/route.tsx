@@ -12,7 +12,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const { slug } = await params
   const tool = TOOLS.find((t) => t.slug === slug)
   const name = tool?.name ?? 'Ücretsiz araçlar'
-  const sub = tool?.group === 'pdf' ? 'Ücretsiz · Üyeliksiz · Dosyan cihazından çıkmaz' : 'Ücretsiz · Üyeliksiz · Formülüyle birlikte'
+  const sub =
+    tool?.slug === 'proforma-fatura-ornegi-excel'
+      ? 'Formüllü .xlsx · Türkçe ve İngilizce · Ücretsiz'
+      : tool?.group === 'sablon'
+        ? 'Word · Excel · PDF · Türkçe ve İngilizce'
+        : tool?.group === 'pdf'
+          ? 'Ücretsiz · Üyeliksiz · Dosyan cihazından çıkmaz'
+          : 'Ücretsiz · Üyeliksiz · Formülüyle birlikte'
 
   return new ImageResponse(
     (
@@ -50,7 +57,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
           <div style={{ fontSize: 96, lineHeight: 1.05, letterSpacing: -2.5, display: 'flex' }}>{name}</div>
           <div style={{ fontSize: 34, color: '#334155', display: 'flex' }}>{sub}</div>
         </div>
-        <div style={{ fontSize: 30, color: '#059669' }}>www.bidix.app/araclar</div>
+        <div style={{ fontSize: 30, color: '#059669' }}>{`www.bidix.app${tool?.path ?? '/araclar'}`}</div>
       </div>
     ),
     { width: 1200, height: 630 },

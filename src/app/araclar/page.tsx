@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { BadgePercent, Calculator, FileStack, Receipt, Scissors, TrendingUp } from 'lucide-react'
+import { BadgePercent, Calculator, FileSpreadsheet, FileStack, FileText, Receipt, Scissors, TrendingUp } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '@/components/site-chrome'
 import { TOOLS, type ToolInfo } from '@/lib/tools'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site'
 
 const description =
-  'Üyeliksiz ve ücretsiz online araçlar: PDF birleştirme ve ayırma; yüzde, KDV, indirim ve kâr marjı hesaplama. Dosyaların cihazından çıkmaz.'
+  'Üyeliksiz ve ücretsiz online araçlar: PDF birleştirme ve ayırma; yüzde, KDV, indirim ve kâr marjı hesaplama; proforma fatura şablonları.'
 
 export const metadata: Metadata = {
   title: 'Ücretsiz Online Araçlar: PDF ve Hesaplama',
@@ -22,6 +22,8 @@ const ICONS: Record<string, typeof FileStack> = {
   'kdv-hesaplama': Receipt,
   'indirim-hesaplama': BadgePercent,
   'kar-marji-hesaplama': TrendingUp,
+  'proforma-fatura-ornegi': FileText,
+  'proforma-fatura-ornegi-excel': FileSpreadsheet,
 }
 
 const GROUPS: { id: ToolInfo['group']; title: string; text: string }[] = [
@@ -34,6 +36,11 @@ const GROUPS: { id: ToolInfo['group']; title: string; text: string }[] = [
     id: 'hesap',
     title: 'Hesaplama araçları',
     text: 'Fiyat verirken en sık gereken hesaplar: yüzde, KDV, indirim ve kâr marjı. Türkçe sayı biçimiyle (1.250,50) çalışır, formülü de gösterir.',
+  },
+  {
+    id: 'sablon',
+    title: 'Şablonlar',
+    text: 'Proforma faturayı online doldurup PDF indir ya da Word ve formüllü Excel şablonunu ücretsiz al. Türkçe ve İngilizce.',
   },
 ]
 
@@ -68,7 +75,7 @@ export default function ToolsIndex() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-14 sm:px-6">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Ücretsiz online araçlar</h1>
         <p className="mt-3 max-w-2xl text-muted-foreground text-pretty">
-          İşini kolaylaştıran küçük araçlar. Üyelik istemez, ücretsizdir ve tarayıcında çalışır.
+          İşini kolaylaştıran küçük araçlar ve şablonlar. Üyelik istemez, ücretsizdir.
         </p>
         {GROUPS.map((g) => (
           <section key={g.id} className="mt-12" aria-labelledby={`grup-${g.id}`}>
@@ -85,7 +92,7 @@ export default function ToolsIndex() {
                       </span>
                       <h3 className="mt-4 text-lg font-semibold tracking-tight">{t.name}</h3>
                       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.short}</p>
-                      <span className="mt-4 inline-block text-sm font-medium text-emerald-700 dark:text-emerald-400">Aracı aç →</span>
+                      <span className="mt-4 inline-block text-sm font-medium text-emerald-700 dark:text-emerald-400">{t.group === 'sablon' ? 'Şablonu aç →' : 'Aracı aç →'}</span>
                     </Link>
                   </li>
                 )

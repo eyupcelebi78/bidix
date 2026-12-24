@@ -41,6 +41,7 @@ export function SiteFooter() {
           <Link href="/" className="hover:text-foreground">Teklif hazırla</Link>
           <Link href="/rehber" className="hover:text-foreground">Rehber</Link>
           <Link href="/araclar" className="hover:text-foreground">Ücretsiz araçlar</Link>
+          <Link href="/proforma-fatura-ornegi" className="hover:text-foreground">Proforma örneği</Link>
           <Link href="/register" className="hover:text-foreground">Kaydol</Link>
           <Link href="/gizlilik" className="hover:text-foreground">Gizlilik</Link>
         </nav>

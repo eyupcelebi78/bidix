@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 
-export type ToolInfo = { slug: string; name: string; short: string; path: string; group: 'pdf' | 'hesap' }
+export type ToolInfo = { slug: string; name: string; short: string; path: string; group: 'pdf' | 'hesap' | 'sablon' }
 
 /** Araç sayfalarının içeriği en son bu tarihte gözden geçirildi (sayfada ve yapısal veride görünür). */
 export const TOOLS_UPDATED = '2026-12-24'
@@ -48,6 +48,20 @@ export const TOOLS: ToolInfo[] = [
     short: 'Kâr tutarını, kâr marjını ve maliyet üzerinden kâr oranını hesapla; hedef marja göre satış fiyatı bul.',
     path: '/araclar/kar-marji-hesaplama',
     group: 'hesap',
+  },
+  {
+    slug: 'proforma-fatura-ornegi',
+    name: 'Proforma fatura örneği',
+    short: 'Proforma faturayı online doldurup PDF indir ya da boş Word, Excel ve PDF şablonunu al. Türkçe ve İngilizce.',
+    path: '/proforma-fatura-ornegi',
+    group: 'sablon',
+  },
+  {
+    slug: 'proforma-fatura-ornegi-excel',
+    name: 'Proforma fatura Excel şablonu',
+    short: 'İskonto, KDV ve genel toplamı kendisi hesaplayan formüllü .xlsx şablonu. Makrosuz, A4’e tek sayfa.',
+    path: '/proforma-fatura-ornegi-excel',
+    group: 'sablon',
   },
 ]
 

@@ -42,10 +42,10 @@ export async function middleware(request: NextRequest) {
   }
 
   // Giriş yapmış kullanıcı ana sayfa ve auth sayfalarında panele gider.
-  // Araçlardaki "teklif hazırla" bağlantıları (/?teklif=1) doğrudan yeni teklif ekranını açar.
+  // Araçlardaki "teklif hazırla" ve proforma "kaydet" bağlantıları (?teklif=1) doğrudan yeni teklif ekranını açar.
   if ((request.nextUrl.pathname === '/' || request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/register') && user) {
     const url = request.nextUrl.clone()
-    url.pathname = request.nextUrl.pathname === '/' && url.searchParams.has('teklif') ? '/quotes/new' : '/dashboard'
+    url.pathname = request.nextUrl.pathname !== '/login' && url.searchParams.has('teklif') ? '/quotes/new' : '/dashboard'
     url.search = ''
     return NextResponse.redirect(url)
   }

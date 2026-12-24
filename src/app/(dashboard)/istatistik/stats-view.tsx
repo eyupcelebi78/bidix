@@ -44,6 +44,14 @@ const EVENT_LABEL: Record<string, string> = {
   tool_original_price_used: 'Araç: eski fiyatı hesapladı',
   tool_margin_price_used: 'Araç: hedef marjla fiyat hesapladı',
   cta_tool_quote: 'Araçtan teklif hazırlamaya geçti',
+  tool_proforma_pdf: 'Proforma: PDF indirdi',
+  cta_proforma_save: 'Proforma: “Bidix’te kaydet”e tıkladı',
+  template_proforma_docx_tr: 'Şablon: Word proforma (TR)',
+  template_proforma_xlsx_tr: 'Şablon: Excel proforma (TR)',
+  template_proforma_pdf_tr: 'Şablon: PDF proforma (TR)',
+  template_proforma_docx_en: 'Şablon: Word proforma (EN)',
+  template_proforma_xlsx_en: 'Şablon: Excel proforma (EN)',
+  template_proforma_pdf_en: 'Şablon: PDF proforma (EN)',
 }
 
 const DEVICE_LABEL: Record<string, string> = { mobile: 'Mobil', desktop: 'Masaüstü', tablet: 'Tablet' }
@@ -58,6 +66,8 @@ const PAGE_LABEL: Record<string, string> = {
   '/quotes/new': 'Teklif oluştur',
   '/t/[paylaşım]': 'Müşteri paylaşım sayfası',
   '/araclar': 'Araçlar',
+  '/proforma-fatura-ornegi': 'Proforma fatura örneği',
+  '/proforma-fatura-ornegi-excel': 'Proforma Excel şablonu',
   '/araclar/pdf-birlestirme': 'Araç: PDF birleştirme',
   '/araclar/pdf-ayirma': 'Araç: PDF ayırma',
   '/araclar/yuzde-hesaplama': 'Araç: yüzde hesaplama',
