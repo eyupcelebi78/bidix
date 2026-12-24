@@ -115,7 +115,7 @@ export async function SeoContent() {
           </div>
           <div className="mt-12 text-center">
             <Link
-              href="/register"
+              data-track="cta_register" href="/register"
               className="inline-flex rounded-full bg-emerald-700 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
             >
               Ücretsiz hesap oluştur

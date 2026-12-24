@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { Check, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { AuthField, AuthShell, authButtonClass, authErrorTr } from '@/components/auth/auth-shell'
+import { track } from '@/components/site-tracker'
 
 const BENEFITS = [
   'Firma bilgilerin ve logon her teklife otomatik gelir',
@@ -65,6 +66,7 @@ export default function RegisterPage() {
       return
     }
 
+    track('signup')
     toast.success('Kayıt tamam! E-postana gelen doğrulama linkine tıkla.')
     router.push('/login')
   }

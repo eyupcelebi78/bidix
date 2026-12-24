@@ -108,7 +108,7 @@ export function HomeApp() {
             <Link href="/login" className="whitespace-nowrap rounded-full px-2 py-1.5 sm:px-3 text-muted-foreground transition-colors hover:text-foreground">
               Giriş yap
             </Link>
-            <Link href="/register" className="whitespace-nowrap rounded-full border bg-background px-3.5 py-1.5 font-medium transition-colors hover:bg-muted">
+            <Link data-track="cta_register" href="/register" className="whitespace-nowrap rounded-full border bg-background px-3.5 py-1.5 font-medium transition-colors hover:bg-muted">
               Kaydol
             </Link>
           </nav>

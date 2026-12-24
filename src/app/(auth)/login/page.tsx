@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { AuthField, AuthShell, authButtonClass, authErrorTr } from '@/components/auth/auth-shell'
+import { track } from '@/components/site-tracker'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -27,6 +28,7 @@ export default function LoginPage() {
     }
 
     toast.success('Hoş geldin!')
+    track('login')
     router.push('/dashboard')
     router.refresh()
   }

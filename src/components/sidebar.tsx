@@ -16,6 +16,7 @@ import {
   BookOpen,
   Newspaper,
   Instagram,
+  BarChart3,
   LogOut,
   Menu,
   X
@@ -55,7 +56,7 @@ export function Sidebar() {
   }, [])
 
   const items = isAdmin
-    ? [...navItems, { href: '/icerik', label: 'İçerik', icon: Newspaper }, { href: '/instagram', label: 'Instagram', icon: Instagram }]
+    ? [...navItems, { href: '/icerik', label: 'İçerik', icon: Newspaper }, { href: '/instagram', label: 'Instagram', icon: Instagram }, { href: '/istatistik', label: 'İstatistik', icon: BarChart3 }]
     : navItems
 
   const handleLogout = async () => {

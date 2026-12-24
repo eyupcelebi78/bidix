@@ -208,7 +208,7 @@ export function QuoteShareButtons({ quote, customer, companyTitle, onSent }: Quo
         <Button
           variant="ghost"
           size="icon-sm"
-          onClick={() => openChannel('whatsapp')}
+          data-track="share_whatsapp" onClick={() => openChannel('whatsapp')}
           className="text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-400"
           title="WhatsApp ile gönder"
         >
@@ -217,7 +217,7 @@ export function QuoteShareButtons({ quote, customer, companyTitle, onSent }: Quo
         <Button
           variant="ghost"
           size="icon-sm"
-          onClick={() => openChannel('email')}
+          data-track="share_email" onClick={() => openChannel('email')}
           className="text-sky-700 dark:text-sky-400 hover:bg-sky-500/10 hover:text-sky-700 dark:hover:text-sky-400"
           title="E-posta ile gönder"
         >

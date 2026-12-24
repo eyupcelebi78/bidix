@@ -9,6 +9,7 @@ import { useDemoLimit } from '@/lib/use-demo-limit'
 import { DEMO_SCENARIOS, type DemoScenario } from '@/lib/demo-scenarios'
 import { formatTrNumber, parseTrNumber } from '@/lib/money-tr'
 import { cn } from '@/lib/utils'
+import { track } from '@/components/site-tracker'
 import type { DemoHistoryOffer, DemoHistoryQuote } from '@/lib/demo-history-types'
 
 const PreviewDialog = dynamic(() => import('./preview-dialog'), { ssr: false })
@@ -311,6 +312,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
         onGenerated?.(data.quote)
       }
       setPhase('done')
+      track('quote_generated')
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (e) {
       setPhase('edit')
@@ -413,6 +415,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
                     <Eye className="size-4" /> Önizle
                   </a>
                   <a
+                    data-track="pdf_download"
                     href={`${o.pdfUrl}?download=${encodeURIComponent(file)}`}
                     className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-foreground px-4 text-sm font-medium text-background transition-opacity hover:opacity-90 sm:flex-none"
                   >
@@ -441,7 +444,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
             <Link
-              href="/register"
+              data-track="cta_register" href="/register"
               className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
             >
               Ücretsiz hesap oluştur <ArrowRight className="size-4" />
@@ -680,7 +683,7 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
               </div>
               {outOfFree ? (
                 <Link
-                  href="/register"
+                  data-track="cta_register" href="/register"
                   className="inline-flex h-11 items-center gap-2 rounded-full bg-emerald-700 px-5 text-sm font-medium text-white transition-colors hover:bg-emerald-800"
                 >
                   Hesapla devam et <ArrowRight className="size-4" />

@@ -94,7 +94,7 @@ export function HistoryList({ quotes, activeId, onSelect, onDelete, onNew }: Pro
 
       <div className="border-t p-4 text-xs leading-relaxed text-muted-foreground">
         Teklifler bu tarayıcıda 2 gün saklanır.{' '}
-        <Link href="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
+        <Link data-track="cta_register" href="/register" className="font-medium text-foreground underline-offset-4 hover:underline">
           Kalıcı saklamak için hesap oluştur
         </Link>
       </div>

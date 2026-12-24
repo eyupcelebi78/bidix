@@ -25,6 +25,7 @@ import {
 import { toast } from 'sonner'
 import { Plus, Trash2, Loader2, FileDown, Building2, Search, X, Layers, History } from 'lucide-react'
 import { QuickProductDialog } from '@/components/quick-product-dialog'
+import { track } from '@/components/site-tracker'
 
 type Product = Tables<'products'>
 type Company = Tables<'companies'>
@@ -508,6 +509,7 @@ export default function NewQuotePage() {
       setCustomerQuery(customer.name)
 
       const pdfUrl = await generateQuoteForCompany(user.id, customer, company)
+      track('quote_created')
       toast.success(`${company.title} için teklif oluşturuldu. WhatsApp veya e-posta ile Teklifler sayfasından gönder.`)
       if (pdfUrl) window.open(pdfUrl, '_blank')
     } catch (error) {

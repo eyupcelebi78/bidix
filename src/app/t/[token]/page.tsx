@@ -150,6 +150,7 @@ export default async function PublicQuotePage({
           {quote.pdf_url && (
             <a
               href={quote.pdf_url}
+              data-track="share_pdf_download"
               target="_blank"
               rel="noreferrer"
               className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-blue-600 hover:text-blue-700"
