@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { contentPath, listPublishedPages } from '@/lib/content-pages'
 import { SITE_URL } from '@/lib/site'
+import { TOOLS } from '@/lib/tools'
 
 // Yeni rehber yayınlanınca editör kaydı bunu yeniler; ayrıca saatte bir tazelenir.
 export const revalidate = 3600
@@ -18,6 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),
+    { url: `${SITE_URL}/araclar`, changeFrequency: 'monthly', priority: 0.7 },
+    ...TOOLS.map((t) => ({ url: `${SITE_URL}${t.path}`, changeFrequency: 'monthly' as const, priority: 0.8 })),
     { url: `${SITE_URL}/register`, changeFrequency: 'monthly', priority: 0.4 },
   ]
 }

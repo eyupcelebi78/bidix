@@ -37,6 +37,10 @@ const EVENT_LABEL: Record<string, string> = {
   share_whatsapp: 'WhatsApp ile göndermeyi açtı',
   share_email: 'E-posta ile göndermeyi açtı',
   share_pdf_download: 'Müşteri paylaşım sayfasından PDF indirdi',
+  tool_pdf_merge: 'Araç: PDF birleştirdi',
+  tool_pdf_split: 'Araç: PDF ayırdı',
+  tool_percent_used: 'Araç: yüzde hesapladı',
+  cta_tool_quote: 'Araçtan teklif hazırlamaya geçti',
 }
 
 const DEVICE_LABEL: Record<string, string> = { mobile: 'Mobil', desktop: 'Masaüstü', tablet: 'Tablet' }
@@ -50,6 +54,10 @@ const PAGE_LABEL: Record<string, string> = {
   '/quotes': 'Teklifler',
   '/quotes/new': 'Teklif oluştur',
   '/t/[paylaşım]': 'Müşteri paylaşım sayfası',
+  '/araclar': 'Araçlar',
+  '/araclar/pdf-birlestirme': 'Araç: PDF birleştirme',
+  '/araclar/pdf-ayirma': 'Araç: PDF ayırma',
+  '/araclar/yuzde-hesaplama': 'Araç: yüzde hesaplama',
 }
 
 const nf = new Intl.NumberFormat('tr-TR')
