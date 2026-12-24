@@ -2,19 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PdfSplitter } from '@/components/tools/pdf-splitter'
 import { ToolPage, type Faq } from '@/components/tools/tool-page'
-import { toolBySlug, toolJsonLd } from '@/lib/tools'
-import { DEFAULT_OG_IMAGE } from '@/lib/site'
+import { toolBySlug, toolJsonLd, toolMetadata } from '@/lib/tools'
 
 const tool = toolBySlug('pdf-ayirma')
 const description =
   'PDF ayırma ve bölme aracı: istediğin sayfaları ayıkla, gereksiz sayfaları sil ya da her sayfayı ayrı PDF yap. Ücretsiz, üyeliksiz; dosyan cihazından çıkmaz.'
 
-export const metadata: Metadata = {
-  title: 'PDF Ayırma ve Bölme — Sayfa Ayıklama, Ücretsiz',
-  description,
-  alternates: { canonical: tool.path },
-  openGraph: { url: tool.path, type: 'website', title: 'PDF Ayırma ve Bölme — Sayfa Ayıklama, Ücretsiz', description, images: [DEFAULT_OG_IMAGE] },
-}
+export const metadata: Metadata = toolMetadata(tool, 'PDF Ayırma ve Bölme — Sayfa Ayıklama, Ücretsiz', description)
 
 const faqs: Faq[] = [
   {

@@ -33,7 +33,7 @@ export type PercentTab = (typeof PERCENT_TABS)[number]['id']
 
 // ---------- küçük yapı taşları ----------
 
-function Field({
+export function Field({
   label,
   value,
   onChange,
@@ -83,7 +83,7 @@ function Field({
 }
 
 /** Girilen metni okur; boşsa null, hatalıysa invalid=true */
-function useNum(initial = '') {
+export function useNum(initial = '') {
   const [raw, setRaw] = useState(initial)
   const n = parseTr(raw)
   return { raw, setRaw, n, invalid: raw.trim() !== '' && n == null, shown: formatLikeInput(n, raw) }
@@ -110,7 +110,7 @@ function CopyButton({ text }: { text: string }) {
   )
 }
 
-function Result({
+export function Result({
   title,
   value,
   copy,
@@ -125,7 +125,7 @@ function Result({
   formula?: ReactNode
   hint?: string
   extra?: ReactNode
-  cta?: boolean
+  cta?: boolean | string
 }) {
   return (
     <div className="rounded-xl border bg-muted/40 p-4" aria-live="polite">
@@ -151,7 +151,7 @@ function Result({
               data-track="cta_tool_quote"
               className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
             >
-              Bu fiyatla teklif oluştur <ArrowRight className="size-4" aria-hidden />
+              {typeof cta === 'string' ? cta : 'Bu fiyatla teklif oluştur'} <ArrowRight className="size-4" aria-hidden />
             </Link>
           )}
         </>
@@ -162,7 +162,7 @@ function Result({
   )
 }
 
-const grid = 'grid gap-3 sm:grid-cols-2'
+export const grid = 'grid gap-3 sm:grid-cols-2'
 
 // ---------- hesap sekmeleri ----------
 
@@ -378,15 +378,35 @@ function ProfitTab({ onUse }: { onUse: () => void }) {
   )
 }
 
-function fieldProps(f: ReturnType<typeof useNum>) {
+export function fieldProps(f: ReturnType<typeof useNum>) {
   return { value: f.raw, onChange: f.setRaw, invalid: f.invalid }
 }
 
 /** İlk geçerli sonuçta bir kez kullanım kaydı */
-function useUsed(value: Num, onUse: () => void) {
+export function useUsed(value: Num, onUse: () => void) {
   useEffect(() => {
     if (value != null) onUse()
   }, [value, onUse])
+}
+
+/** Bir olayı sayfa başına bir kez kaydeden onUse geri çağrısı. */
+export function useTrackOnce(event: string) {
+  const used = useRef(false)
+  return useCallback(() => {
+    if (used.current) return
+    used.current = true
+    track(event)
+  }, [event])
+}
+
+/** Tek hesaba odaklı sayfalar için (indirim, kâr marjı): sekmesiz kart. */
+export function SingleCalculator({ kind }: { kind: 'indirim' | 'kar' }) {
+  const onUse = useTrackOnce('tool_percent_used')
+  return (
+    <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-6">
+      {kind === 'indirim' ? <DiscountTab onUse={onUse} /> : <ProfitTab onUse={onUse} />}
+    </div>
+  )
 }
 
 // ---------- ana bileşen ----------

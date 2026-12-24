@@ -2,19 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PdfMerger } from '@/components/tools/pdf-merger'
 import { ToolPage, type Faq } from '@/components/tools/tool-page'
-import { toolBySlug, toolJsonLd } from '@/lib/tools'
-import { DEFAULT_OG_IMAGE } from '@/lib/site'
+import { toolBySlug, toolJsonLd, toolMetadata } from '@/lib/tools'
 
 const tool = toolBySlug('pdf-birlestirme')
 const description =
   'PDF birleştirme aracı: birden fazla PDF dosyasını sürükle, sırala ve tek PDF olarak indir. Ücretsiz, üyeliksiz; dosyaların cihazından çıkmaz.'
 
-export const metadata: Metadata = {
-  title: 'PDF Birleştirme — Ücretsiz ve Üyeliksiz',
-  description,
-  alternates: { canonical: tool.path },
-  openGraph: { url: tool.path, type: 'website', title: 'PDF Birleştirme — Ücretsiz ve Üyeliksiz', description, images: [DEFAULT_OG_IMAGE] },
-}
+export const metadata: Metadata = toolMetadata(tool, 'PDF Birleştirme — Ücretsiz ve Üyeliksiz', description)
 
 const faqs: Faq[] = [
   {

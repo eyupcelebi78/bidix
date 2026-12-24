@@ -2,19 +2,13 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { PercentCalculatorWithUrl } from '@/components/tools/percent-calculator'
 import { ToolPage, type Faq } from '@/components/tools/tool-page'
-import { toolBySlug, toolJsonLd } from '@/lib/tools'
-import { DEFAULT_OG_IMAGE } from '@/lib/site'
+import { toolBySlug, toolJsonLd, toolMetadata } from '@/lib/tools'
 
 const tool = toolBySlug('yuzde-hesaplama')
 const description =
-  "Yüzde hesaplama aracı: bir sayının yüzdesi, oran, artış-azalış, zincirleme iskonto, zam ve kâr marjı. Yazdıkça hesaplar, formülü gösterir."
+  "Yüzde hesaplama aracı: bir sayının yüzdesini, iki sayının oranını ve yüzde artış-azalışı bul. Zam, indirim ve kâr da var; formülü gösterir."
 
-export const metadata: Metadata = {
-  title: 'Yüzde Hesaplama — İndirim, Zam ve Kâr Marjı',
-  description,
-  alternates: { canonical: tool.path },
-  openGraph: { url: tool.path, type: 'website', title: 'Yüzde Hesaplama — İndirim, Zam ve Kâr Marjı', description, images: [DEFAULT_OG_IMAGE] },
-}
+export const metadata: Metadata = toolMetadata(tool, 'Yüzde Hesaplama — Oran, Artış ve Azalış Hesapla', description)
 
 const faqs: Faq[] = [
   {
@@ -59,21 +53,34 @@ export default function PercentPage() {
       examples={
         <>
           <p>
-            <b>KDV tutarı:</b> 2.400 TL&apos;lik hizmetin %20&apos;si için &quot;Sayının yüzdesi&quot; sekmesine 2.400 ve 20 yaz: sonuç 480 TL.
-            KDV&apos;yi teklifte nasıl göstereceğini{' '}
-            <Link href="/rehber" className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
-              teklif rehberlerinde
+            <b>Bir sayının yüzdesi:</b> 2.400 TL&apos;lik hizmetin %20&apos;si için &quot;Sayının yüzdesi&quot; sekmesine 2.400 ve 20 yaz: sonuç 480 TL.
+            KDV dahil ve hariç tutarı birlikte görmek için{' '}
+            <Link href="/araclar/kdv-hesaplama" className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+              KDV hesaplama aracını
             </Link>{' '}
-            bulabilirsin.
+            kullan.
+          </p>
+          <p>
+            <b>Oran:</b> 45 öğrencinin 18&apos;i kız ise &quot;Oran&quot; sekmesinde 18 ve 45 yaz: sonuç %40.
           </p>
           <p>
             <b>Bayi iskontosu:</b> 1.000 TL liste fiyatına %10 + %5 iskonto: &quot;İndirim&quot; sekmesinde sonuç 855 TL, toplam indirim %14,5.
+            İndirimli fiyattan eski fiyatı bulmak için{' '}
+            <Link href="/araclar/indirim-hesaplama" className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+              indirim hesaplama
+            </Link>{' '}
+            sayfasına bak.
           </p>
           <p>
             <b>Fiyat güncelleme:</b> 750 TL&apos;lik ürüne %30 zam: &quot;Zam&quot; sekmesinde yeni fiyat 975 TL.
           </p>
           <p>
             <b>Kâr kontrolü:</b> 800 TL&apos;ye alıp 1.000 TL&apos;ye sattığın üründe kâr 200 TL; marj %20, maliyet üzerinden kâr oranı %25.
+            Hedef marja göre satış fiyatı için{' '}
+            <Link href="/araclar/kar-marji-hesaplama" className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+              kâr marjı hesaplama
+            </Link>{' '}
+            aracını kullan.
           </p>
         </>
       }

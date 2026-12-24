@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '@/components/site-chrome'
-import { TOOLS, type ToolInfo } from '@/lib/tools'
+import { TOOLS, TOOLS_UPDATED, type ToolInfo } from '@/lib/tools'
 
 export type Faq = { q: string; a: ReactNode }
 
@@ -26,7 +26,9 @@ export function ToolPage({
   examples: ReactNode
   faqs: Faq[]
 }) {
-  const others = TOOLS.filter((t) => t.slug !== tool.slug)
+  // Önce aynı gruptaki araçlar (konu bütünlüğü), sonra diğerleri.
+  const others = [...TOOLS.filter((t) => t.slug !== tool.slug && t.group === tool.group), ...TOOLS.filter((t) => t.group !== tool.group)]
+  const updated = new Date(TOOLS_UPDATED).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />
@@ -100,6 +102,10 @@ export function ToolPage({
             </li>
           </ul>
         </section>
+
+        <p className="mt-10 text-xs text-muted-foreground">
+          Son güncelleme: <time dateTime={TOOLS_UPDATED}>{updated}</time> · Bidix ücretsizdir ve kâr amacı gütmez.
+        </p>
       </main>
       <SiteFooter />
     </div>

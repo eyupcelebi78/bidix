@@ -119,3 +119,34 @@ export function profit(cost: Num, sale: Num): { profit: Num; margin: Num; markup
     markup: cost === 0 ? null : ok((p / cost) * 100),
   }
 }
+
+export type Vat = { net: Num; vat: Num; gross: Num }
+const noVat: Vat = { net: null, vat: null, gross: null }
+
+/** KDV hariç tutardan: KDV ve KDV dahil tutar. */
+export function vatFromNet(net: Num, rate: Num): Vat {
+  if (net == null || rate == null || rate < 0) return noVat
+  const vat = (net * rate) / 100
+  return { net, vat: ok(vat), gross: ok(net + vat) }
+}
+
+/** KDV dahil tutardan: KDV hariç tutar ve içindeki KDV. */
+export function vatFromGross(gross: Num, rate: Num): Vat {
+  if (gross == null || rate == null || rate < 0) return noVat
+  const net = gross / (1 + rate / 100)
+  return { net: ok(net), vat: ok(gross - net), gross }
+}
+
+/** İndirimli fiyat ve indirim oranından indirimsiz (eski) fiyat. %100 ve üstünde hesaplanamaz. */
+export function originalPrice(final: Num, rate: Num): { original: Num; saved: Num } {
+  if (final == null || rate == null || rate >= 100 || rate < 0) return { original: null, saved: null }
+  const original = final / (1 - rate / 100)
+  return { original: ok(original), saved: ok(original - final) }
+}
+
+/** Maliyet ve hedef kâr marjından (kâr ÷ satış) gereken satış fiyatı. Marj %100 ve üstünde hesaplanamaz. */
+export function priceForMargin(cost: Num, margin: Num): { price: Num; profit: Num; markup: Num } {
+  if (cost == null || margin == null || margin >= 100) return { price: null, profit: null, markup: null }
+  const price = cost / (1 - margin / 100)
+  return { price: ok(price), profit: ok(price - cost), markup: cost === 0 ? null : ok(((price - cost) / cost) * 100) }
+}

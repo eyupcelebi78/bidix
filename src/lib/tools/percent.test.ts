@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { change, discount, formatLikeInput, formatMoneyTr, formatPct, formatTr, increase, parseTr, percentOf, profit, ratio } from './percent'
+import { change, discount, formatLikeInput, formatMoneyTr, formatPct, formatTr, increase, parseTr, percentOf, profit, ratio, originalPrice, priceForMargin, vatFromGross, vatFromNet } from './percent'
 
 describe('parseTr', () => {
   it.each([
@@ -97,5 +97,42 @@ describe('hesaplar', () => {
     expect(profit(0, 100)).toEqual({ profit: 100, margin: 100, markup: null })
     expect(profit(50, 0)).toEqual({ profit: -50, margin: null, markup: -100 })
     expect(profit(null, 100).profit).toBeNull()
+  })
+})
+
+describe('KDV', () => {
+  it('hariçten dahile', () => {
+    expect(vatFromNet(1000, 20)).toEqual({ net: 1000, vat: 200, gross: 1200 })
+    expect(vatFromNet(1000, 10)).toEqual({ net: 1000, vat: 100, gross: 1100 })
+    expect(vatFromNet(1000, 1)).toEqual({ net: 1000, vat: 10, gross: 1010 })
+  })
+  it('dahilden hariçe (en çok yanlış yapılan: %20 düşmek değil 1,20’ye bölmek)', () => {
+    const r = vatFromGross(1200, 20)
+    expect(r.net).toBeCloseTo(1000, 10)
+    expect(r.vat).toBeCloseTo(200, 10)
+    expect(vatFromGross(1100, 10).net).toBeCloseTo(1000, 10)
+  })
+  it('geçersiz giriş', () => {
+    expect(vatFromNet(null, 20).gross).toBeNull()
+    expect(vatFromGross(100, null).net).toBeNull()
+    expect(vatFromGross(100, -5).net).toBeNull()
+    expect(vatFromNet(100, 0)).toEqual({ net: 100, vat: 0, gross: 100 })
+  })
+})
+
+describe('eski fiyat ve hedef marj', () => {
+  it('indirimli fiyattan eski fiyat', () => {
+    expect(originalPrice(800, 20).original).toBeCloseTo(1000, 10)
+    expect(originalPrice(800, 20).saved).toBeCloseTo(200, 10)
+    expect(originalPrice(800, 100).original).toBeNull()
+    expect(originalPrice(800, null).original).toBeNull()
+  })
+  it('hedef marjdan satış fiyatı', () => {
+    const r = priceForMargin(800, 20)
+    expect(r.price).toBeCloseTo(1000, 10)
+    expect(r.profit).toBeCloseTo(200, 10)
+    expect(r.markup).toBeCloseTo(25, 10)
+    expect(priceForMargin(800, 100).price).toBeNull()
+    expect(priceForMargin(0, 20).markup).toBeNull()
   })
 })

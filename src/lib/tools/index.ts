@@ -1,6 +1,10 @@
+import type { Metadata } from 'next'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 
-export type ToolInfo = { slug: string; name: string; short: string; path: string }
+export type ToolInfo = { slug: string; name: string; short: string; path: string; group: 'pdf' | 'hesap' }
+
+/** Araç sayfalarının içeriği en son bu tarihte gözden geçirildi (sayfada ve yapısal veride görünür). */
+export const TOOLS_UPDATED = '2026-12-24'
 
 export const TOOLS: ToolInfo[] = [
   {
@@ -8,18 +12,42 @@ export const TOOLS: ToolInfo[] = [
     name: 'PDF birleştirme',
     short: 'Birden fazla PDF dosyasını sırala ve tek PDF olarak indir. Dosyalar cihazından çıkmaz.',
     path: '/araclar/pdf-birlestirme',
+    group: 'pdf',
   },
   {
     slug: 'pdf-ayirma',
     name: 'PDF ayırma',
     short: 'PDF’den istediğin sayfaları ayıkla, sayfa sil ya da her sayfayı ayrı PDF yap. Dosya cihazından çıkmaz.',
     path: '/araclar/pdf-ayirma',
+    group: 'pdf',
   },
   {
     slug: 'yuzde-hesaplama',
     name: 'Yüzde hesaplama',
-    short: 'Yüzde, oran, değişim, zincirleme iskonto, zam ve kâr marjını yazdıkça hesapla.',
+    short: 'Bir sayının yüzdesini, oranı ve yüzde artış-azalışı bul; zam, indirim ve kâr da tek yerde.',
     path: '/araclar/yuzde-hesaplama',
+    group: 'hesap',
+  },
+  {
+    slug: 'kdv-hesaplama',
+    name: 'KDV hesaplama',
+    short: 'KDV hariç tutardan KDV dahil tutarı ya da KDV dahil tutardan KDV’yi hesapla. %1, %10, %20.',
+    path: '/araclar/kdv-hesaplama',
+    group: 'hesap',
+  },
+  {
+    slug: 'indirim-hesaplama',
+    name: 'İndirim hesaplama',
+    short: 'İndirimli fiyatı, zincirleme iskontoyu ve indirimli fiyattan eski fiyatı hesapla.',
+    path: '/araclar/indirim-hesaplama',
+    group: 'hesap',
+  },
+  {
+    slug: 'kar-marji-hesaplama',
+    name: 'Kâr marjı hesaplama',
+    short: 'Kâr tutarını, kâr marjını ve maliyet üzerinden kâr oranını hesapla; hedef marja göre satış fiyatı bul.',
+    path: '/araclar/kar-marji-hesaplama',
+    group: 'hesap',
   },
 ]
 
@@ -42,6 +70,7 @@ export function toolJsonLd(tool: ToolInfo, opts: { description: string; features
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'TRY' },
       featureList: opts.features,
+      dateModified: TOOLS_UPDATED,
       publisher: { '@type': 'Organization', name: SITE_NAME, url: SITE_URL },
     },
     {
@@ -54,4 +83,16 @@ export function toolJsonLd(tool: ToolInfo, opts: { description: string; features
       ],
     },
   ]
+}
+
+/** Araç sayfası meta verisi: tekil başlık/açıklama, canonical ve araca özel paylaşım görseli. */
+export function toolMetadata(tool: ToolInfo, title: string, description: string): Metadata {
+  const image = { url: `/araclar/og/${tool.slug}`, width: 1200, height: 630, alt: title }
+  return {
+    title,
+    description,
+    alternates: { canonical: tool.path },
+    openGraph: { url: tool.path, type: 'website', title, description, images: [image] },
+    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
+  }
 }

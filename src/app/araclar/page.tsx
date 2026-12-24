@@ -1,21 +1,41 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Calculator, FileStack, Scissors } from 'lucide-react'
+import { BadgePercent, Calculator, FileStack, Receipt, Scissors, TrendingUp } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '@/components/site-chrome'
-import { TOOLS } from '@/lib/tools'
+import { TOOLS, type ToolInfo } from '@/lib/tools'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site'
 
 const description =
-  'Üyeliksiz ve ücretsiz online araçlar: PDF birleştirme, PDF ayırma ve yüzde hesaplama. Dosyaların cihazından çıkmaz, sonuçlar yazdıkça hesaplanır.'
+  'Üyeliksiz ve ücretsiz online araçlar: PDF birleştirme ve ayırma; yüzde, KDV, indirim ve kâr marjı hesaplama. Dosyaların cihazından çıkmaz.'
 
 export const metadata: Metadata = {
-  title: 'Ücretsiz Araçlar: PDF Birleştirme, PDF Ayırma, Yüzde Hesaplama',
+  title: 'Ücretsiz Online Araçlar: PDF ve Hesaplama',
   description,
   alternates: { canonical: '/araclar' },
   openGraph: { url: '/araclar', type: 'website', title: 'Ücretsiz Online Araçlar', description, images: [DEFAULT_OG_IMAGE] },
 }
 
-const ICONS: Record<string, typeof FileStack> = { 'pdf-birlestirme': FileStack, 'pdf-ayirma': Scissors, 'yuzde-hesaplama': Calculator }
+const ICONS: Record<string, typeof FileStack> = {
+  'pdf-birlestirme': FileStack,
+  'pdf-ayirma': Scissors,
+  'yuzde-hesaplama': Calculator,
+  'kdv-hesaplama': Receipt,
+  'indirim-hesaplama': BadgePercent,
+  'kar-marji-hesaplama': TrendingUp,
+}
+
+const GROUPS: { id: ToolInfo['group']; title: string; text: string }[] = [
+  {
+    id: 'pdf',
+    title: 'PDF araçları',
+    text: 'PDF dosyalarını birleştir ya da sayfalarına ayır. İşlem tamamen tarayıcında yapılır; dosyaların hiçbir sunucuya yüklenmez.',
+  },
+  {
+    id: 'hesap',
+    title: 'Hesaplama araçları',
+    text: 'Fiyat verirken en sık gereken hesaplar: yüzde, KDV, indirim ve kâr marjı. Türkçe sayı biçimiyle (1.250,50) çalışır, formülü de gösterir.',
+  },
+]
 
 export default function ToolsIndex() {
   const jsonLd = [
@@ -50,24 +70,47 @@ export default function ToolsIndex() {
         <p className="mt-3 max-w-2xl text-muted-foreground text-pretty">
           İşini kolaylaştıran küçük araçlar. Üyelik istemez, ücretsizdir ve tarayıcında çalışır.
         </p>
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {TOOLS.map((t) => {
-            const Icon = ICONS[t.slug] ?? FileStack
-            return (
-              <li key={t.slug}>
-                <Link href={t.path} className="block h-full rounded-2xl border bg-card p-6 transition-colors hover:border-emerald-600/60">
-                  <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                    <Icon className="size-5" aria-hidden />
-                  </span>
-                  <h2 className="mt-4 text-lg font-semibold tracking-tight">{t.name}</h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.short}</p>
-                  <span className="mt-4 inline-block text-sm font-medium text-emerald-700 dark:text-emerald-400">Aracı aç →</span>
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-        <p className="mt-10 text-sm text-muted-foreground">
+        {GROUPS.map((g) => (
+          <section key={g.id} className="mt-12" aria-labelledby={`grup-${g.id}`}>
+            <h2 id={`grup-${g.id}`} className="text-xl font-semibold tracking-tight">{g.title}</h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{g.text}</p>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {TOOLS.filter((t) => t.group === g.id).map((t) => {
+                const Icon = ICONS[t.slug] ?? FileStack
+                return (
+                  <li key={t.slug}>
+                    <Link href={t.path} className="block h-full rounded-2xl border bg-card p-6 transition-colors hover:border-emerald-600/60">
+                      <span className="flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
+                        <Icon className="size-5" aria-hidden />
+                      </span>
+                      <h3 className="mt-4 text-lg font-semibold tracking-tight">{t.name}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.short}</p>
+                      <span className="mt-4 inline-block text-sm font-medium text-emerald-700 dark:text-emerald-400">Aracı aç →</span>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ))}
+
+        <section className="mt-14 max-w-3xl" aria-labelledby="neden">
+          <h2 id="neden" className="text-xl font-semibold tracking-tight">Bu araçlar neden ücretsiz ve üyeliksiz?</h2>
+          <div className="mt-3 space-y-3 leading-relaxed text-muted-foreground">
+            <p>
+              Bidix, küçük işletmelerin ve serbest çalışanların fiyat teklifi hazırlamasını kolaylaştırmak için yapılmış, kâr amacı gütmeyen bir
+              araçtır. Teklif hazırlarken sık ihtiyaç duyulan işleri de ayrı araçlar olarak herkesin kullanımına açtık: teklif dosyalarını tek PDF’te
+              toplamak, uzun bir PDF’ten yalnızca fiyat sayfasını çıkarmak, KDV’li ve KDV’siz tutarı bulmak, iskonto vermek ya da kâr marjını kontrol
+              etmek gibi.
+            </p>
+            <p>
+              Araçlar reklam, üyelik ya da e-posta istemez. PDF araçları dosyanı tarayıcının içinde işler; dosyan, adı ve içeriği sunucularımıza
+              gönderilmez. Hesaplama araçları sonucu yazdıkça gösterir ve kullanılan formülü açıkça yazar, böylece sonucu kendin de kontrol edebilirsin.
+            </p>
+          </div>
+        </section>
+
+        <p className="mt-10 max-w-3xl text-sm text-muted-foreground">
           Fiyat teklifi mi hazırlıyorsun?{' '}
           <Link href="/" className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
             Bidix ile ücretsiz teklif hazırla

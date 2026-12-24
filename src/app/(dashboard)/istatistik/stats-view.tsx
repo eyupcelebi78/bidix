@@ -40,6 +40,9 @@ const EVENT_LABEL: Record<string, string> = {
   tool_pdf_merge: 'Araç: PDF birleştirdi',
   tool_pdf_split: 'Araç: PDF ayırdı',
   tool_percent_used: 'Araç: yüzde hesapladı',
+  tool_kdv_used: 'Araç: KDV hesapladı',
+  tool_original_price_used: 'Araç: eski fiyatı hesapladı',
+  tool_margin_price_used: 'Araç: hedef marjla fiyat hesapladı',
   cta_tool_quote: 'Araçtan teklif hazırlamaya geçti',
 }
 
@@ -58,6 +61,9 @@ const PAGE_LABEL: Record<string, string> = {
   '/araclar/pdf-birlestirme': 'Araç: PDF birleştirme',
   '/araclar/pdf-ayirma': 'Araç: PDF ayırma',
   '/araclar/yuzde-hesaplama': 'Araç: yüzde hesaplama',
+  '/araclar/kdv-hesaplama': 'Araç: KDV hesaplama',
+  '/araclar/indirim-hesaplama': 'Araç: indirim hesaplama',
+  '/araclar/kar-marji-hesaplama': 'Araç: kâr marjı hesaplama',
 }
 
 const nf = new Intl.NumberFormat('tr-TR')

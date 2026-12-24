@@ -12,6 +12,7 @@ import {
   readingMinutes,
 } from '@/lib/content-pages'
 import { LOGO_URL, SITE_NAME, SITE_URL } from '@/lib/site'
+import { TOOLS } from '@/lib/tools'
 
 // Sayfalar ilk istekte oluşur, 5 dakikada bir tazelenir; editör kaydedince hemen yenilenir.
 export const revalidate = 300
@@ -139,6 +140,20 @@ export default async function RehberPage({ params }: Props) {
             Ücretsiz teklif oluştur
           </Link>
         </aside>
+
+        <section className="mt-14" aria-labelledby="araclar">
+          <h2 id="araclar" className="text-xl font-semibold tracking-tight">Teklif hazırlarken işine yarayacak ücretsiz araçlar</h2>
+          <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+            {TOOLS.map((t) => (
+              <li key={t.slug}>
+                <Link href={t.path} className="block rounded-xl border px-4 py-3 hover:bg-muted/50">
+                  <span className="font-medium">{t.name}</span>
+                  <span className="mt-0.5 block line-clamp-1 text-sm text-muted-foreground">{t.short}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {related.length > 0 && (
           <section className="mt-14" aria-labelledby="ilgili">
