@@ -15,6 +15,7 @@ export function ToolPage({
   children,
   steps,
   examples,
+  content,
   faqs,
 }: {
   tool: ToolInfo
@@ -22,8 +23,10 @@ export function ToolPage({
   title: string
   intro: ReactNode
   children: ReactNode
-  steps: ReactNode[]
-  examples: ReactNode
+  steps?: ReactNode[]
+  examples?: ReactNode
+  /** Sayfaya özel bölümler (kendi H2'leriyle); verilirse adımlar/örnekler yerine kullanılır */
+  content?: ReactNode
   faqs: Faq[]
 }) {
   // Önce aynı gruptaki araçlar (konu bütünlüğü), sonra diğerleri.
@@ -52,6 +55,8 @@ export function ToolPage({
 
         <div className="mt-6">{children}</div>
 
+        {content}
+        {steps && (
         <section className="mt-14" aria-labelledby="nasil">
           <h2 id="nasil" className="text-xl font-semibold tracking-tight">Nasıl kullanılır?</h2>
           <ol className="mt-4 space-y-3">
@@ -64,10 +69,13 @@ export function ToolPage({
           </ol>
         </section>
 
+        )}
+        {examples && (
         <section className="mt-12" aria-labelledby="ornekler">
           <h2 id="ornekler" className="text-xl font-semibold tracking-tight">Örnekler</h2>
           <div className="mt-4 space-y-3 leading-relaxed">{examples}</div>
         </section>
+        )}
 
         <section className="mt-12" aria-labelledby="sss">
           <h2 id="sss" className="text-xl font-semibold tracking-tight">Sık sorulan sorular</h2>

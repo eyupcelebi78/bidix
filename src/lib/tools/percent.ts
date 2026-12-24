@@ -150,3 +150,41 @@ export function priceForMargin(cost: Num, margin: Num): { price: Num; profit: Nu
   const price = cost / (1 - margin / 100)
   return { price: ok(price), profit: ok(price - cost), markup: cost === 0 ? null : ok(((price - cost) / cost) * 100) }
 }
+
+export type IskontoResult = {
+  net: Num
+  saved: Num
+  totalRate: Num
+  steps: DiscountStep[]
+  vat: Num
+  gross: Num
+  /** Oranlardan biri 0–100 dışında */
+  invalidRate: boolean
+}
+
+/**
+ * Çoklu iskonto + isteğe bağlı KDV. İskontolar sırayla uygulanır, KDV iskontolu (net) tutara eklenir.
+ * 1.000 TL, %10 + %5 → 855 TL, toplam iskonto %14,5; %20 KDV ile 1.026 TL.
+ */
+export function iskonto(price: Num, rates: Num[], vatRate: Num): IskontoResult {
+  const valid = rates.filter((r): r is number => r != null)
+  const empty = { net: null, saved: null, totalRate: null, steps: [], vat: null, gross: null }
+  if (valid.some((r) => r < 0 || r > 100)) return { ...empty, invalidRate: true }
+  if (price == null || price < 0 || valid.length === 0) return { ...empty, invalidRate: false }
+  const d = discount(price, valid)
+  const v = vatRate ? vatFromNet(d.final, vatRate) : { vat: null, gross: null }
+  return { net: d.final, saved: d.saved, totalRate: d.totalRate, steps: d.steps, vat: v.vat, gross: v.gross, invalidRate: false }
+}
+
+/** Eski ve yeni fiyattan indirim oranı: 1.000 → 700 = %30. Fiyat arttıysa oran negatif olmaz, null döner. */
+export function discountRate(oldPrice: Num, newPrice: Num): { rate: Num; saved: Num } {
+  if (oldPrice == null || newPrice == null || oldPrice <= 0 || newPrice < 0 || newPrice > oldPrice) return { rate: null, saved: null }
+  return { rate: ok(((oldPrice - newPrice) / oldPrice) * 100), saved: ok(oldPrice - newPrice) }
+}
+
+/** Tek oranlı indirim: 1.000 TL, %25 → 750 TL */
+export function percentDiscount(price: Num, rate: Num): { final: Num; saved: Num } {
+  if (price == null || rate == null || rate < 0 || rate > 100) return { final: null, saved: null }
+  const saved = (price * rate) / 100
+  return { final: ok(price - saved), saved: ok(saved) }
+}

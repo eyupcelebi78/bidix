@@ -44,6 +44,8 @@ const EVENT_LABEL: Record<string, string> = {
   tool_original_price_used: 'Araç: eski fiyatı hesapladı',
   tool_margin_price_used: 'Araç: hedef marjla fiyat hesapladı',
   cta_tool_quote: 'Araçtan teklif hazırlamaya geçti',
+  tool_iskonto_used: 'Araç: iskonto hesapladı',
+  tool_indirim_used: 'Araç: indirim hesapladı',
   tool_proforma_pdf: 'Proforma: PDF indirdi',
   cta_proforma_save: 'Proforma: “Bidix’te kaydet”e tıkladı',
   template_proforma_docx_tr: 'Şablon: Word proforma (TR)',
@@ -73,6 +75,7 @@ const PAGE_LABEL: Record<string, string> = {
   '/araclar/yuzde-hesaplama': 'Araç: yüzde hesaplama',
   '/araclar/kdv-hesaplama': 'Araç: KDV hesaplama',
   '/araclar/indirim-hesaplama': 'Araç: indirim hesaplama',
+  '/araclar/iskonto-hesaplama': 'Araç: iskonto hesaplama',
   '/araclar/kar-marji-hesaplama': 'Araç: kâr marjı hesaplama',
 }
 

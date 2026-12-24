@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { BadgePercent, Calculator, FileSpreadsheet, FileStack, FileText, Receipt, Scissors, TrendingUp } from 'lucide-react'
+import { BadgePercent, Calculator, Percent, FileSpreadsheet, FileStack, FileText, Receipt, Scissors, TrendingUp } from 'lucide-react'
 import { SiteFooter, SiteHeader } from '@/components/site-chrome'
 import { TOOLS, type ToolInfo } from '@/lib/tools'
 import { DEFAULT_OG_IMAGE, SITE_NAME, SITE_URL } from '@/lib/site'
@@ -21,6 +21,7 @@ const ICONS: Record<string, typeof FileStack> = {
   'yuzde-hesaplama': Calculator,
   'kdv-hesaplama': Receipt,
   'indirim-hesaplama': BadgePercent,
+  'iskonto-hesaplama': Percent,
   'kar-marji-hesaplama': TrendingUp,
   'proforma-fatura-ornegi': FileText,
   'proforma-fatura-ornegi-excel': FileSpreadsheet,
@@ -35,7 +36,7 @@ const GROUPS: { id: ToolInfo['group']; title: string; text: string }[] = [
   {
     id: 'hesap',
     title: 'Hesaplama araçları',
-    text: 'Fiyat verirken en sık gereken hesaplar: yüzde, KDV, indirim ve kâr marjı. Türkçe sayı biçimiyle (1.250,50) çalışır, formülü de gösterir.',
+    text: 'Fiyat verirken en sık gereken hesaplar: yüzde, KDV, indirim, iskonto ve kâr marjı. Türkçe sayı biçimiyle (1.250,50) çalışır, formülü de gösterir.',
   },
   {
     id: 'sablon',

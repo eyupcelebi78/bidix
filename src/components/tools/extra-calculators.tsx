@@ -7,7 +7,7 @@ import { formatMoneyTr, formatPct, formatTr, originalPrice, priceForMargin, vatF
 
 const KDV_RATES = ['20', '10', '1'] as const
 
-function Card({ title, children }: { title?: string; children: React.ReactNode }) {
+export function Card({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
     <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-6">
       {title && <h2 className="text-lg font-semibold tracking-tight">{title}</h2>}
@@ -16,7 +16,7 @@ function Card({ title, children }: { title?: string; children: React.ReactNode }
   )
 }
 
-function Segmented<T extends string>({
+export function Segmented<T extends string>({
   label,
   options,
   value,

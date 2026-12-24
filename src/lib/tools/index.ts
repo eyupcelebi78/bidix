@@ -38,8 +38,15 @@ export const TOOLS: ToolInfo[] = [
   {
     slug: 'indirim-hesaplama',
     name: 'İndirim hesaplama',
-    short: 'İndirimli fiyatı, zincirleme iskontoyu ve indirimli fiyattan eski fiyatı hesapla.',
+    short: 'Yüzde indirimli fiyatı hazır oranlarla bul; eski ve yeni fiyattan indirim oranını hesapla.',
     path: '/araclar/indirim-hesaplama',
+    group: 'hesap',
+  },
+  {
+    slug: 'iskonto-hesaplama',
+    name: 'İskonto hesaplama',
+    short: 'Tek ya da çoklu iskontoyu (%10 + %5 gibi) uygula; net fiyatı, toplam iskonto oranını ve KDV dahil tutarı gör.',
+    path: '/araclar/iskonto-hesaplama',
     group: 'hesap',
   },
   {

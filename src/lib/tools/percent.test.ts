@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { change, discount, formatLikeInput, formatMoneyTr, formatPct, formatTr, increase, parseTr, percentOf, profit, ratio, originalPrice, priceForMargin, vatFromGross, vatFromNet } from './percent'
+import { change, discount, formatLikeInput, formatMoneyTr, formatPct, formatTr, increase, parseTr, percentOf, profit, ratio, originalPrice, priceForMargin, vatFromGross, vatFromNet, iskonto, discountRate, percentDiscount } from './percent'
 
 describe('parseTr', () => {
   it.each([
@@ -134,5 +134,40 @@ describe('eski fiyat ve hedef marj', () => {
     expect(r.markup).toBeCloseTo(25, 10)
     expect(priceForMargin(800, 100).price).toBeNull()
     expect(priceForMargin(0, 20).markup).toBeNull()
+  })
+})
+
+describe('iskonto (çoklu iskonto + KDV)', () => {
+  it('1.000 TL, %10 + %5 → 855 TL, toplam %14,5', () => {
+    const r = iskonto(1000, [10, 5], null)
+    expect(r.net).toBeCloseTo(855, 10)
+    expect(r.saved).toBeCloseTo(145, 10)
+    expect(r.totalRate).toBeCloseTo(14.5, 10)
+    expect(r.gross).toBeNull()
+  })
+  it('KDV iskontolu tutara eklenir', () => {
+    const r = iskonto(1000, [10, 5], 20)
+    expect(r.vat).toBeCloseTo(171, 10)
+    expect(r.gross).toBeCloseTo(1026, 10)
+    expect(iskonto(1000, [10], 1).gross).toBeCloseTo(909, 10)
+    expect(iskonto(1000, [10], 10).gross).toBeCloseTo(990, 10)
+  })
+  it('Türkçe girişle çalışır', () => {
+    expect(iskonto(parseTr('1.250,50'), [parseTr('10'), parseTr('2,5')], 20).net).toBeCloseTo(1097.31375, 8)
+  })
+  it('boş oranları atlar, geçersiz oranı işaretler', () => {
+    expect(iskonto(1000, [null, 10], null).net).toBeCloseTo(900, 10)
+    expect(iskonto(1000, [150], null)).toMatchObject({ net: null, invalidRate: true })
+    expect(iskonto(null, [10], 20).net).toBeNull()
+  })
+})
+
+describe('percentDiscount ve discountRate', () => {
+  it('1.000 TL, %25 → 750 TL', () => expect(percentDiscount(1000, 25)).toEqual({ final: 750, saved: 250 }))
+  it('1.000 → 700 = %30', () => expect(discountRate(1000, 700)).toEqual({ rate: 30, saved: 300 }))
+  it('hatalı girişte null döner (NaN yok)', () => {
+    expect(percentDiscount(1000, 120)).toEqual({ final: null, saved: null })
+    expect(discountRate(0, 10).rate).toBeNull()
+    expect(discountRate(700, 1000).rate).toBeNull()
   })
 })
