@@ -147,7 +147,7 @@ export function Result({
           )}
           {cta && (
             <Link
-              href="/"
+              href="/?teklif=1"
               data-track="cta_tool_quote"
               className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 hover:underline dark:text-emerald-400"
             >

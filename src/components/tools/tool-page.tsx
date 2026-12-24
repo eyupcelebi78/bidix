@@ -93,7 +93,7 @@ export function ToolPage({
               </li>
             ))}
             <li>
-              <Link href="/" className="block h-full rounded-2xl border bg-card p-5 transition-colors hover:border-emerald-600/60">
+              <Link href="/?teklif=1" className="block h-full rounded-2xl border bg-card p-5 transition-colors hover:border-emerald-600/60">
                 <span className="inline-flex items-center gap-1 font-medium">
                   Fiyat teklifi hazırla <ArrowRight className="size-4" aria-hidden />
                 </span>

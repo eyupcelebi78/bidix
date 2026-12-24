@@ -134,7 +134,7 @@ export default async function RehberPage({ params }: Props) {
             Kalemleri yaz, profesyonel PDF teklifin saniyeler içinde hazır. Kayıt gerekmez.
           </p>
           <Link
-            href="/"
+            href="/?teklif=1"
             className="mt-5 inline-flex rounded-full bg-emerald-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-800"
           >
             Ücretsiz teklif oluştur

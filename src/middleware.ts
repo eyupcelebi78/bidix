@@ -41,10 +41,12 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  // Giriş yapmış kullanıcı ana sayfa ve auth sayfalarında panele gider
+  // Giriş yapmış kullanıcı ana sayfa ve auth sayfalarında panele gider.
+  // Araçlardaki "teklif hazırla" bağlantıları (/?teklif=1) doğrudan yeni teklif ekranını açar.
   if ((request.nextUrl.pathname === '/' || request.nextUrl.pathname === '/login' || request.nextUrl.pathname === '/register') && user) {
     const url = request.nextUrl.clone()
-    url.pathname = '/dashboard'
+    url.pathname = request.nextUrl.pathname === '/' && url.searchParams.has('teklif') ? '/quotes/new' : '/dashboard'
+    url.search = ''
     return NextResponse.redirect(url)
   }
 

@@ -17,6 +17,8 @@ import {
   Newspaper,
   Instagram,
   BarChart3,
+  Wrench,
+  GraduationCap,
   LogOut,
   Menu,
   X
@@ -34,6 +36,12 @@ const navItems = [
   { href: '/quotes/new', label: 'Teklif Oluştur', icon: FilePlus },
   { href: '/quotes', label: 'Teklifler', icon: FileStack },
   { href: '/ekstre', label: 'Cari Ekstre', icon: BookOpen },
+]
+
+// Herkese açık sayfalar: giriş yapmış kullanıcı da araçlara ve rehberlere ulaşabilsin.
+const resourceItems = [
+  { href: '/araclar', label: 'Ücretsiz Araçlar', icon: Wrench },
+  { href: '/rehber', label: 'Rehber', icon: GraduationCap },
 ]
 
 export function Sidebar() {
@@ -66,6 +74,23 @@ export function Sidebar() {
     router.refresh()
   }
 
+  const navLink = (item: { href: string; label: string; icon: typeof Wrench }, isActive: boolean) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      onClick={() => setMobileOpen(false)}
+      className={cn(
+        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+        isActive
+          ? 'bg-muted font-medium text-foreground'
+          : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+      )}
+    >
+      <item.icon className={cn('size-[18px]', isActive && 'text-emerald-700 dark:text-emerald-400')} />
+      {item.label}
+    </Link>
+  )
+
   const NavContent = () => (
     <div className="flex h-full flex-col">
       {/* Logo */}
@@ -85,23 +110,10 @@ export function Sidebar() {
             : item.href === '/quotes/new'
               ? pathname === '/quotes/new'
               : pathname === item.href || pathname.startsWith(item.href + '/')
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              className={cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
-                isActive
-                  ? 'bg-muted font-medium text-foreground'
-                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
-              )}
-            >
-              <item.icon className={cn('size-[18px]', isActive && 'text-emerald-700 dark:text-emerald-400')} />
-              {item.label}
-            </Link>
-          )
+          return navLink(item, isActive)
         })}
+        <p className="px-3 pb-1 pt-5 text-xs font-medium text-muted-foreground">Kaynaklar</p>
+        {resourceItems.map((item) => navLink(item, false))}
       </nav>
 
       {/* Footer */}

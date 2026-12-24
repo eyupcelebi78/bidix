@@ -23,7 +23,7 @@ export function SiteHeader() {
           <Link href="/login" className="hidden rounded-full px-3 py-1.5 text-muted-foreground hover:text-foreground sm:inline">
             Giriş yap
           </Link>
-          <Link href="/" className="whitespace-nowrap rounded-full bg-emerald-700 px-3 py-1.5 font-medium text-white hover:bg-emerald-800 sm:px-3.5">
+          <Link href="/?teklif=1" className="whitespace-nowrap rounded-full bg-emerald-700 px-3 py-1.5 font-medium text-white hover:bg-emerald-800 sm:px-3.5">
             Teklif hazırla
           </Link>
         </nav>
