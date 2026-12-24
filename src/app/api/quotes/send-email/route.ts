@@ -1,3 +1,4 @@
+import { siteOrigin } from '@/lib/site'
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { quoteShareUrl } from '@/lib/quote-share'
@@ -104,7 +105,7 @@ export async function POST(request: NextRequest) {
       .order('sort_order')
 
     const title = companyTitle(quote.company as CompanyRel)
-    const shareUrl = quoteShareUrl(quote.share_token, request.nextUrl.origin)
+    const shareUrl = quoteShareUrl(quote.share_token, siteOrigin(request))
     const subject = emailSubject(title)
     const text = emailBody({
       customerName: quote.customer_company || quote.customer_name,

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
+import { safeNextPath, siteOrigin } from '@/lib/site'
 
 /**
  * "Google ile devam et" düğmesi. Supabase'de Google sağlayıcısı açık değilse hiç görünmez;
@@ -34,7 +35,8 @@ export function GoogleButton({ next = '/dashboard' }: { next?: string }) {
     setLoading(true)
     const { error } = await createClient().auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
+      // Dönüş adresi her zaman sitenin kendi adresi (geliştirmede localhost)
+      options: { redirectTo: `${siteOrigin()}/auth/callback?next=${encodeURIComponent(safeNextPath(next))}` },
     })
     if (error) {
       toast.error('Google ile giriş başlatılamadı. Lütfen tekrar dene.')

@@ -1,18 +1,19 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
+import { safeNextPath, siteOrigin } from '@/lib/site'
 
 // Google (OAuth) girişinden dönüş: kodu oturuma çevirir ve kullanıcıyı panele alır.
+// Yönlendirme adresi request.url'den değil siteOrigin()'den gelir: Railway vekilinin
+// arkasında request.url localhost:PORT gösterir ve kullanıcı localhost'a giderdi.
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url)
-  const code = searchParams.get('code')
-  const nextParam = searchParams.get('next') ?? '/dashboard'
-  // Yalnızca site içi yollara yönlendir (açık yönlendirme olmasın).
-  const next = nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : '/dashboard'
+  const origin = siteOrigin(request)
+  const code = request.nextUrl.searchParams.get('code')
+  const next = safeNextPath(request.nextUrl.searchParams.get('next'))
 
   if (code) {
     const supabase = await createClient()
     const { error } = await supabase.auth.exchangeCodeForSession(code)
-    if (!error) return NextResponse.redirect(`${origin}${next}`)
+    if (!error) return NextResponse.redirect(new URL(next, origin))
   }
-  return NextResponse.redirect(`${origin}/login?hata=google`)
+  return NextResponse.redirect(new URL('/login?hata=google', origin))
 }
