@@ -1,6 +1,6 @@
 """
-Proforma fatura Excel ve Word şablonlarını (Türkçe / İngilizce) üretir.
-Çalıştırma:  python3 scripts/proforma/sablonlar.py public/sablonlar
+Proforma fatura ve fiyat teklifi Excel ve Word şablonlarını (Türkçe / İngilizce) üretir.
+Çalıştırma:  python3 scripts/proforma/sablonlar.py public/sablonlar [tr en teklif_tr teklif_en]
 Makro yoktur. Excel formülleri src/lib/proforma/index.ts içindeki calcProforma ile aynı hesabı yapar.
 """
 import sys
@@ -105,6 +105,65 @@ T = {
     ),
 }
 
+# Fiyat teklifi şablonları: aynı düzen ve formüller, farklı başlık ve metinler
+T["teklif_tr"] = {
+    **T["tr"],
+    "file": "fiyat-teklifi-ornegi",
+    "sheet": "Fiyat Teklifi",
+    "title": "FİYAT TEKLİFİ",
+    "number": "Teklif No",
+    "validity": "Geçerlilik Tarihi",
+    "seller": "TEKLİFİ VEREN",
+    "buyer": "MÜŞTERİ",
+    "terms": ["İş / Teslim Süresi", "Ödeme Koşulları", "Garanti", "Banka Bilgileri (IBAN)", "Not"],
+    "disclaimer": "Bu belge bir fiyat teklifidir, fatura yerine geçmez. Teklif, belirtilen geçerlilik tarihine kadar geçerlidir.",
+    "help": [
+        "Fiyat teklifi Excel şablonu — nasıl kullanılır?",
+        *T["tr"]["help"][1:7],
+        "Formül hücreleri yanlışlıkla silinmesin diye sayfa şifresiz korunur: Gözden Geçir › Sayfa Korumasını Kaldır ile kapatabilirsin.",
+        "Teklifi fatura yerine kullanma; iş kabul edilip tamamlanınca e-Fatura / e-Arşiv fatura düzenlenir.",
+        "Online doldurup PDF indirmek için: https://www.bidix.app/fiyat-teklifi-ornegi",
+    ],
+}
+T["teklif_en"] = {
+    **T["en"],
+    "file": "price-quotation-template",
+    "sheet": "Quotation",
+    "title": "PRICE QUOTATION",
+    "number": "Quotation No",
+    "validity": "Valid Until",
+    "seller": "FROM",
+    "buyer": "TO",
+    "terms": ["Lead Time", "Payment Terms", "Warranty", "Bank Details (IBAN / SWIFT)", "Notes"],
+    "disclaimer": "This is a price quotation, not an invoice. The quotation is valid until the date stated above.",
+    "help": [
+        "Price quotation Excel template — how to use",
+        *T["en"]["help"][1:7],
+        "The sheet is protected without a password so formulas are not deleted by mistake: Review › Unprotect Sheet.",
+        "A quotation is not an invoice; the invoice is issued once the job is accepted and delivered.",
+        "Fill it in online and download a PDF: https://www.bidix.app/fiyat-teklifi-ornegi",
+    ],
+}
+
+# Bidix teklif tasarımlarının renkleriyle formüllü Excel şablonları (yalnızca .xlsx)
+DESIGNS = {
+    "form": ("Teklif Formu", "1F2937", "F9FAFB"),
+    "modern": ("Modern", "047857", "F0FDF4"),
+    "classic": ("Klasik", "292524", "FAFAF9"),
+    "minimal": ("Minimal", "4B5563", "F9FAFB"),
+    "corporate": ("Kurumsal", "1E3A5F", "EFF6FF"),
+    "elegant": ("Zarif", "92400E", "FFFBEB"),
+    "bold": ("Cesur", "C2410C", "FFF7ED"),
+}
+for _k, (_name, _color, _light) in DESIGNS.items():
+    T[f"tasarim_{_k}"] = {
+        **T["teklif_tr"],
+        "file": f"fiyat-teklifi-sablonu-{_k}",
+        "color": _color,
+        "light": _light,
+        "xlsx_only": True,
+    }
+
 GREEN = "047857"
 thin = Side(style="thin", color="D1D5DB")
 BOX = Border(left=thin, right=thin, top=thin, bottom=thin)
@@ -118,8 +177,17 @@ def f(size=10, bold=False, color="111827", italic=False):
     return Font(name=FONT, size=size, bold=bold, color=color, italic=italic)
 
 
+def set_theme(t):
+    """Tasarım renklerini uygular; renk verilmeyen şablonlar yeşil kalır."""
+    global GREEN, INPUT_FILL, HEAD_FILL
+    GREEN = t.get("color", "047857")
+    INPUT_FILL = PatternFill("solid", fgColor=t.get("light", "F0FDF4"))
+    HEAD_FILL = PatternFill("solid", fgColor=GREEN)
+
+
 def build_xlsx(lang: str, out: Path):
     t = T[lang]
+    set_theme(t)
     wb = Workbook()
     ws = wb.active
     ws.title = t["sheet"]
@@ -348,6 +416,7 @@ def para(cell, text, size=9, bold=False, color=None, align=None, italic=False):
 
 def build_docx(lang: str, out: Path):
     t = T[lang]
+    set_theme(t)
     d = Document()
     sec = d.sections[0]
     sec.page_width, sec.page_height = Cm(21), Cm(29.7)
@@ -429,7 +498,8 @@ def build_docx(lang: str, out: Path):
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "public/sablonlar")
     out.mkdir(parents=True, exist_ok=True)
-    for lang in ("tr", "en"):
-        build_xlsx(lang, out)
-        build_docx(lang, out)
+    for key in (sys.argv[2:] or T.keys()):
+        build_xlsx(key, out)
+        if not T[key].get("xlsx_only"):
+            build_docx(key, out)
     print("ok", sorted(p.name for p in out.iterdir()))

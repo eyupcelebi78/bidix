@@ -5,6 +5,8 @@
  */
 
 export type Lang = 'tr' | 'en'
+/** Belge türü: proforma fatura ya da fiyat teklifi (aynı hesap ve düzen, farklı başlıklar) */
+export type DocKind = 'proforma' | 'teklif'
 export type Currency = 'TRY' | 'USD' | 'EUR'
 export const CURRENCIES: Currency[] = ['TRY', 'USD', 'EUR']
 
@@ -22,6 +24,8 @@ export type ProformaItem = {
 }
 
 export type ProformaDoc = {
+  /** Verilmezse proforma */
+  kind?: DocKind
   lang: Lang
   currency: Currency
   number: string
@@ -187,6 +191,41 @@ export const LABELS = {
   },
 } as const
 
+type Labels = { -readonly [K in keyof (typeof LABELS)['tr']]: string }
+
+const TEKLIF_LABELS: Record<Lang, Partial<Labels>> = {
+  tr: {
+    title: 'FİYAT TEKLİFİ',
+    number: 'Teklif No',
+    validity: 'Geçerlilik Tarihi',
+    seller: 'Teklifi Veren',
+    buyer: 'Müşteri',
+    deliveryTime: 'İş / Teslim Süresi',
+    payment: 'Ödeme Koşulları',
+    disclaimer: 'Bu belge bir fiyat teklifidir, fatura yerine geçmez. Teklif, belirtilen geçerlilik tarihine kadar geçerlidir.',
+  },
+  en: {
+    title: 'PRICE QUOTATION',
+    number: 'Quotation No',
+    validity: 'Valid Until',
+    seller: 'From',
+    buyer: 'To',
+    deliveryTime: 'Lead Time',
+    payment: 'Payment Terms',
+    disclaimer: 'This is a price quotation, not an invoice. The quotation is valid until the date stated above.',
+  },
+}
+
+/** Belge türüne ve dile göre etiketler */
+export function labelsFor(kind: DocKind | undefined, lang: Lang): Labels {
+  return kind === 'teklif' ? { ...LABELS[lang], ...TEKLIF_LABELS[lang] } : { ...LABELS[lang] }
+}
+
+/** Geçerlilik: tarih (YYYY-AA-GG) ise dile göre biçimlenir, değilse yazıldığı gibi ("15 gün") */
+export function formatValidity(v: string, lang: Lang) {
+  return formatDate(v, lang) || v
+}
+
 export function emptyParty(): Party {
   return { name: '', address: '', tax: '', contact: '' }
 }
@@ -256,6 +295,7 @@ export function parseProformaRequest(body: unknown): { error: string } | { doc: 
   if (!body || typeof body !== 'object') return { error: 'Geçersiz istek.' }
   const b = body as Record<string, unknown>
   if (b.lang !== 'tr' && b.lang !== 'en') return { error: 'Dil seçimi geçersiz.' }
+  if (b.kind != null && b.kind !== 'proforma' && b.kind !== 'teklif') return { error: 'Belge türü geçersiz.' }
   if (!CURRENCIES.includes(b.currency as Currency)) return { error: 'Para birimi geçersiz.' }
   for (const k of ['number', 'date', 'validity', 'delivery', 'deliveryTime', 'payment'] as const) {
     if (!isStr(b[k] ?? '', LIMITS.text)) return { error: 'Alanlardan biri çok uzun.' }
@@ -289,6 +329,7 @@ export function parseProformaRequest(body: unknown): { error: string } | { doc: 
   const s = (k: string) => String(b[k] ?? '')
   return {
     doc: {
+      kind: b.kind === 'teklif' ? 'teklif' : 'proforma',
       lang: b.lang,
       currency: b.currency as Currency,
       number: s('number'),

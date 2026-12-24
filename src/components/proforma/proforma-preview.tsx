@@ -1,8 +1,8 @@
-import { calcProforma, currencyLabel, formatAmount, formatDate, formatQty, LABELS, type ProformaDoc } from '@/lib/proforma'
+import { calcProforma, currencyLabel, formatAmount, formatDate, formatQty, formatValidity, labelsFor, type ProformaDoc } from '@/lib/proforma'
 
 /** Doldurulmuş proformanın sayfada (sunucuda) çizilen önizlemesi. PDF ile aynı düzen. */
 export function ProformaPreview({ doc }: { doc: ProformaDoc }) {
-  const L = LABELS[doc.lang]
+  const L = labelsFor(doc.kind, doc.lang)
   const cur = currencyLabel(doc.currency, doc.lang)
   const t = calcProforma(doc.items, doc.discount)
   const party = (title: string, p: ProformaDoc['seller']) => (
@@ -33,7 +33,7 @@ export function ProformaPreview({ doc }: { doc: ProformaDoc }) {
           </p>
           <p className="text-muted-foreground">
             {L.date}: <span className="font-medium text-foreground">{formatDate(doc.date, doc.lang)}</span> · {L.validity}:{' '}
-            <span className="font-medium text-foreground">{doc.validity}</span>
+            <span className="font-medium text-foreground">{formatValidity(doc.validity, doc.lang)}</span>
           </p>
         </div>
       </div>

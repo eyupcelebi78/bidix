@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { generateTemplate, QuoteData } from '@/lib/pdf-templates'
+import { isTemplateKey } from '@/lib/templates'
 import { getBrowser, renderPdf } from '@/lib/pdf-browser'
 import { randomUUID } from 'crypto'
 import {
@@ -106,9 +107,8 @@ async function handle(request: NextRequest) {
     const selectedTemplates = body.selectedTemplates ?? ['modern', 'classic']
     const items = body.items.map((i) => ({ ...i, name: i.name.trim() }))
 
-    // Validate templates - only allow free templates in demo
-    const freeTemplates = ['modern', 'classic']
-    const validTemplates = selectedTemplates.filter(t => freeTemplates.includes(t))
+    // Demo, sitedeki tüm hazır şablonları kullanabilir (Bidix ücretsizdir); en fazla iki teklif üretilir
+    const validTemplates = [...new Set(selectedTemplates.filter(isTemplateKey))].slice(0, 2)
     
     if (validTemplates.length === 0) {
       return NextResponse.json({ error: 'Geçerli şablon seçilmedi' }, { status: 400 })

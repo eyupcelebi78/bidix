@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calcProforma, emptyDoc, formatAmount, formatDate, parseProformaRequest, SAMPLE_DOC } from '.'
 import { proformaHtml } from './html'
+import { PROFESSIONS } from './professions'
 import { parseTrNumber } from '@/lib/money-tr'
 
 describe('calcProforma', () => {
@@ -90,5 +91,43 @@ describe('proformaHtml', () => {
   })
   it('boş şablon satırları üretir', () => {
     expect(proformaHtml(emptyDoc(), { blankRows: 12 }).match(/class="blank"/g)?.length).toBeGreaterThanOrEqual(12)
+  })
+})
+
+describe('fiyat teklifi türü', () => {
+  const teklif = { ...SAMPLE_DOC, kind: 'teklif' as const, validity: '2027-01-15' }
+  it('başlık, etiket ve uyarı teklife göre değişir', () => {
+    const html = proformaHtml(teklif)
+    expect(html).toContain('FİYAT TEKLİFİ')
+    expect(html).toContain('Geçerlilik Tarihi')
+    expect(html).toContain('15.01.2027')
+    expect(html).toContain('fatura yerine geçmez')
+    expect(html).not.toContain('PROFORMA')
+    expect(proformaHtml({ ...teklif, lang: 'en' })).toContain('PRICE QUOTATION')
+  })
+  it('hesap proforma ile aynıdır', () => {
+    expect(calcProforma(teklif.items, teklif.discount).grand).toBeCloseTo(68685.505, 6)
+  })
+  it('istek doğrulaması türü kabul eder ya da reddeder', () => {
+    const ok = parseProformaRequest({ ...teklif })
+    expect('doc' in ok && ok.doc.kind).toBe('teklif')
+    const def = parseProformaRequest({ ...SAMPLE_DOC })
+    expect('doc' in def && def.doc.kind).toBe('proforma')
+    expect(parseProformaRequest({ ...teklif, kind: 'fatura' })).toEqual({ error: 'Belge türü geçersiz.' })
+  })
+  it('boş teklif şablonunda teslim şekli satırı yok', () => {
+    const html = proformaHtml({ ...emptyDoc(), kind: 'teklif' }, { blankRows: 10 })
+    expect(html).not.toContain('Teslim Şekli')
+    expect(html).toContain('Ödeme Koşulları')
+  })
+})
+
+describe('meslek kalemleri', () => {
+  it('8 meslek, her birinde fiyatsız kalemler', () => {
+    expect(PROFESSIONS.map((p) => p.key)).toEqual(['elektrik', 'mantolama', 'insaat', 'boya', 'temizlik', 'web', 'nakliye', 'fotograf'])
+    for (const p of PROFESSIONS) {
+      expect(p.items.length).toBeGreaterThanOrEqual(5)
+      expect(p.items.every((it) => it.name && it.unit && !('price' in it))).toBe(true)
+    }
   })
 })

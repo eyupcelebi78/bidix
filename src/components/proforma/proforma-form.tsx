@@ -15,27 +15,33 @@ import {
   formatQty,
   SAMPLE_DOC,
   type Currency,
+  type DocKind,
   type Lang,
   type Party,
   type ProformaDoc,
 } from '@/lib/proforma'
+import { PROFESSIONS, professionByKey } from '@/lib/proforma/professions'
 
 type Row = { id: number; name: string; qty: string; unit: string; price: string; discount: string; vat: string }
 type State = Omit<ProformaDoc, 'items' | 'discount'> & { rows: Row[]; discount: string }
 
-const DRAFT_KEY = 'bidix_proforma_taslak'
+const DRAFT_KEYS: Record<DocKind, string> = { proforma: 'bidix_proforma_taslak', teklif: 'bidix_teklif_taslak' }
 export const LOAD_SAMPLE_EVENT = 'bidix:proforma-ornek'
+/** Sayfadaki meslek düğmeleri bu olayla forma kalem yükler (detail: meslek anahtarı) */
+export const LOAD_PROFESSION_EVENT = 'bidix:teklif-meslek'
 let nextId = 1
 const newRow = (r: Partial<Row> = {}): Row => ({ id: nextId++, name: '', qty: '1', unit: 'adet', price: '', discount: '', vat: '20', ...r })
 const today = () => new Date().toISOString().slice(0, 10)
+const inDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
 
-function initialState(): State {
+function initialState(kind: DocKind = 'proforma'): State {
   return {
+    kind,
     lang: 'tr',
     currency: 'TRY',
     number: '',
     date: today(),
-    validity: '15 gün',
+    validity: kind === 'teklif' ? inDays(15) : '15 gün',
     delivery: '',
     deliveryTime: '',
     payment: '',
@@ -201,8 +207,39 @@ async function shrinkLogo(file: File): Promise<string> {
   }
 }
 
-export function ProformaForm() {
-  const [s, setS] = useState<State>(initialState)
+const TEXT = {
+  proforma: {
+    number: 'Proforma no',
+    numberPh: 'Örn. PRF-2026-001',
+    seller: 'Satıcı (senin firman)',
+    buyer: 'Alıcı (müşterin)',
+    terms: 'Teslim ve ödeme koşulları',
+    fallbackName: 'proforma-fatura.pdf',
+    done: 'Proforma PDF indirildi.',
+    event: 'tool_proforma_pdf',
+  },
+  teklif: {
+    number: 'Teklif no',
+    numberPh: 'Örn. TKL-2026-001',
+    seller: 'Teklifi veren (senin firman)',
+    buyer: 'Müşteri',
+    terms: 'İş süresi ve ödeme koşulları',
+    fallbackName: 'fiyat-teklifi.pdf',
+    done: 'Fiyat teklifi PDF indirildi.',
+    event: 'tool_teklif_pdf',
+  },
+}
+
+function professionRows(key: string): Row[] | null {
+  const p = professionByKey(key)
+  return p ? p.items.map((it) => newRow({ name: it.name, unit: it.unit, vat: String(it.vat), qty: '1', price: '' })) : null
+}
+
+export function ProformaForm({ kind = 'proforma' }: { kind?: DocKind }) {
+  const T = TEXT[kind]
+  const DRAFT_KEY = DRAFT_KEYS[kind]
+  const [s, setS] = useState<State>(() => initialState(kind))
+  const [profession, setProfession] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const loaded = useRef(false)
@@ -216,7 +253,7 @@ export function ProformaForm() {
         const d = JSON.parse(raw) as State
         if (Array.isArray(d.rows) && d.seller && d.buyer) {
           // Taslak ilk çizimden sonra yüklenir; sunucudan gelen HTML ile uyuşmazlık olmaz.
-          setS({ ...initialState(), ...d, rows: d.rows.map((r) => newRow({ ...r, id: nextId++ })) })
+          setS({ ...initialState(kind), ...d, kind, rows: d.rows.map((r) => newRow({ ...r, id: nextId++ })) })
         }
       }
     } catch {}
@@ -226,8 +263,23 @@ export function ProformaForm() {
       setError(null)
       formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }
-    window.addEventListener(LOAD_SAMPLE_EVENT, onSample)
-    return () => window.removeEventListener(LOAD_SAMPLE_EVENT, onSample)
+    const onProfession = (e: Event) => {
+      const key = (e as CustomEvent<string>).detail
+      const rows = professionRows(key)
+      if (!rows) return
+      setProfession(key)
+      setS((p) => ({ ...p, rows }))
+      setError(null)
+      document.getElementById('teklif-kalemler')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      toast.success(`${professionByKey(key)!.name} kalemleri yüklendi. Birim fiyatları sen yaz.`)
+    }
+    if (kind === 'proforma') window.addEventListener(LOAD_SAMPLE_EVENT, onSample)
+    else window.addEventListener(LOAD_PROFESSION_EVENT, onProfession)
+    return () => {
+      window.removeEventListener(LOAD_SAMPLE_EVENT, onSample)
+      window.removeEventListener(LOAD_PROFESSION_EVENT, onProfession)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -238,7 +290,7 @@ export function ProformaForm() {
       } catch {}
     }, 400)
     return () => clearTimeout(t)
-  }, [s])
+  }, [s, DRAFT_KEY])
 
   const set = <K extends keyof State>(k: K) => (v: State[K]) => setS((p) => ({ ...p, [k]: v }))
   const setRow = (id: number, patch: Partial<Row>) => setS((p) => ({ ...p, rows: p.rows.map((r) => (r.id === id ? { ...r, ...patch } : r)) }))
@@ -260,6 +312,7 @@ export function ProformaForm() {
     const filled = parsedRows.filter(({ r }) => r.name.trim() || r.price.trim())
     if (!filled.length) return 'En az bir kalemin adını ve birim fiyatını yaz.'
     if (filled.some(({ r }) => !r.name.trim())) return 'Fiyat yazdığın her kalemin adını da yaz.'
+    if (kind === 'teklif' && filled.some(({ r }) => !r.price.trim())) return 'Fiyatı boş kalemler var: birim fiyatını yaz ya da o kalemi sil.'
     if (parsedRows.some((p) => p.qty == null || p.price == null || p.discount == null || p.vat == null) || discount == null) {
       return 'Kırmızı işaretli sayıları düzelt (örnek: 1.250,50).'
     }
@@ -273,6 +326,7 @@ export function ProformaForm() {
     if (err) return
     const doc: ProformaDoc = {
       ...s,
+      kind,
       discount: discount ?? 0,
       items: parsedRows
         .filter(({ r }) => r.name.trim())
@@ -286,14 +340,14 @@ export function ProformaForm() {
         throw new Error(j?.error || 'PDF oluşturulamadı, lütfen tekrar dene.')
       }
       const blob = await res.blob()
-      const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? 'proforma-fatura.pdf'
+      const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') ?? '')?.[1] ?? T.fallbackName
       const a = document.createElement('a')
       a.href = URL.createObjectURL(blob)
       a.download = name
       a.click()
       setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
-      track('tool_proforma_pdf')
-      toast.success('Proforma PDF indirildi.')
+      track(T.event)
+      toast.success(T.done)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'PDF oluşturulamadı.')
     } finally {
@@ -317,7 +371,7 @@ export function ProformaForm() {
   return (
     <form
       ref={formRef}
-      id="proforma-formu"
+      id={kind === 'teklif' ? 'teklif-formu' : 'proforma-formu'}
       onSubmit={(e) => {
         e.preventDefault()
         download()
@@ -331,9 +385,13 @@ export function ProformaForm() {
           <Segmented<Currency> label="Para birimi" value={s.currency} onChange={set('currency')} options={CURRENCIES.map((c) => ({ value: c, label: currencyLabel(c, 'tr') }))} />
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          <TextField label="Proforma no" value={s.number} onChange={set('number')} placeholder="Örn. PRF-2026-001" />
+          <TextField label={T.number} value={s.number} onChange={set('number')} placeholder={T.numberPh} />
           <TextField label="Tarih" type="date" value={s.date} onChange={set('date')} />
-          <TextField label="Geçerlilik" value={s.validity} onChange={set('validity')} placeholder="Örn. 15 gün" />
+          {kind === 'teklif' ? (
+            <TextField label="Geçerlilik tarihi" type="date" value={s.validity} onChange={set('validity')} />
+          ) : (
+            <TextField label="Geçerlilik" value={s.validity} onChange={set('validity')} placeholder="Örn. 15 gün" />
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-3">
           {s.logo ? (
@@ -354,18 +412,29 @@ export function ProformaForm() {
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <PartyFields title="Satıcı (senin firman)" value={s.seller} onChange={set('seller')} />
-        <PartyFields title="Alıcı (müşterin)" value={s.buyer} onChange={set('buyer')} />
+        <PartyFields title={T.seller} value={s.seller} onChange={set('seller')} />
+        <PartyFields title={T.buyer} value={s.buyer} onChange={set('buyer')} />
       </div>
 
+      <div id="teklif-kalemler" className="scroll-mt-20">
       <Card title="Kalemler" aside={<span className="text-sm text-muted-foreground">{s.rows.length} kalem</span>}>
+        {kind === 'teklif' && (
+          <ProfessionSelect
+            value={profession}
+            onChange={(key) => {
+              setProfession(key)
+              const rows = key ? professionRows(key) : null
+              if (rows) setS((p) => ({ ...p, rows }))
+            }}
+          />
+        )}
         <ol className="space-y-4">
           {s.rows.map((r, i) => {
             const line = totals.lines[i]
             return (
               <li key={r.id} className="rounded-xl border bg-muted/30 p-3 sm:p-4">
                 <div className="flex items-end gap-2">
-                  <TextField label={`${i + 1}. ürün / hizmet`} value={r.name} onChange={(v) => setRow(r.id, { name: v })} placeholder="Örn. Pamuklu tişört" className="flex-1" />
+                  <TextField label={`${i + 1}. ürün / hizmet`} value={r.name} onChange={(v) => setRow(r.id, { name: v })} placeholder={kind === 'teklif' ? 'Örn. Priz montajı' : 'Örn. Pamuklu tişört'} className="flex-1" />
                   <button
                     type="button"
                     onClick={() => setS((p) => ({ ...p, rows: p.rows.length > 1 ? p.rows.filter((x) => x.id !== r.id) : [newRow()] }))}
@@ -394,11 +463,18 @@ export function ProformaForm() {
         </button>
         <NumField label="Genel iskonto (ara toplama)" value={s.discount} onChange={set('discount')} suffix="%" placeholder="0" className="max-w-56" />
       </Card>
+      </div>
 
-      <Card title="Teslim ve ödeme koşulları">
+      <Card title={T.terms}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Teslim şekli" value={s.delivery} onChange={set('delivery')} list="proforma-teslim" placeholder="Örn. EXW İstanbul" />
-          <TextField label="Teslim süresi" value={s.deliveryTime} onChange={set('deliveryTime')} placeholder="Örn. Siparişten sonra 10 iş günü" />
+          {kind === 'teklif' ? (
+            <TextField label="İş / teslim süresi" value={s.deliveryTime} onChange={set('deliveryTime')} placeholder="Örn. Onaydan sonra 10 iş günü" className="sm:col-span-2" />
+          ) : (
+            <>
+              <TextField label="Teslim şekli" value={s.delivery} onChange={set('delivery')} list="proforma-teslim" placeholder="Örn. EXW İstanbul" />
+              <TextField label="Teslim süresi" value={s.deliveryTime} onChange={set('deliveryTime')} placeholder="Örn. Siparişten sonra 10 iş günü" />
+            </>
+          )}
           <TextField label="Ödeme koşulu" value={s.payment} onChange={set('payment')} list="proforma-odeme" placeholder="Örn. %30 avans, kalanı teslimde" className="sm:col-span-2" />
           <TextField label="Banka bilgileri (IBAN)" value={s.bank} onChange={set('bank')} multiline className="sm:col-span-2" />
           <TextField label="Not" value={s.notes} onChange={set('notes')} multiline className="sm:col-span-2" />
@@ -435,7 +511,8 @@ export function ProformaForm() {
           <button
             type="button"
             onClick={() => {
-              setS(initialState())
+              setS(initialState(kind))
+              setProfession('')
               setError(null)
             }}
             className="inline-flex h-12 items-center justify-center gap-1.5 rounded-full border px-5 text-sm font-medium hover:bg-muted"
@@ -449,16 +526,23 @@ export function ProformaForm() {
       </div>
 
       <div className="rounded-2xl border border-emerald-600/30 bg-emerald-500/5 p-4 sm:p-5">
-        <p className="text-sm leading-relaxed">
-          <strong>Proforma fatura resmî fatura yerine geçmez.</strong> Satış gerçekleşince e-Fatura ya da e-Arşiv fatura düzenlemen gerekir. Proformayı
-          müşterine teklif ve ön bilgi olarak gönderirsin.
-        </p>
+        {kind === 'teklif' ? (
+          <p className="text-sm leading-relaxed">
+            <strong>PDF’i indirdikten sonra teklifin elinden çıkar.</strong> Bidix’e kaydedersen müşterinin teklifi açıp açmadığını görür, kabul ya da
+            ret yanıtını takip edersin; aynı teklifi sonra kopyalayıp güncelleyebilirsin.
+          </p>
+        ) : (
+          <p className="text-sm leading-relaxed">
+            <strong>Proforma fatura resmî fatura yerine geçmez.</strong> Satış gerçekleşince e-Fatura ya da e-Arşiv fatura düzenlemen gerekir. Proformayı
+            müşterine teklif ve ön bilgi olarak gönderirsin.
+          </p>
+        )}
         <Link
           href="/register?teklif=1"
-          data-track="cta_proforma_save"
+          data-track={kind === 'teklif' ? 'cta_teklif_save' : 'cta_proforma_save'}
           className="mt-3 inline-flex h-11 items-center rounded-full bg-foreground px-5 text-sm font-medium text-background hover:opacity-90"
         >
-          Proformanı Bidix’te kaydet
+          {kind === 'teklif' ? 'Teklifini kaydet ve takip et' : 'Proformanı Bidix’te kaydet'}
         </Link>
         <p className="mt-2 text-xs text-muted-foreground">Ücretsiz hesapla müşterilerini, ürünlerini ve tekliflerini sakla; firma bilgilerin her teklife otomatik gelsin.</p>
       </div>
@@ -498,6 +582,36 @@ export function LoadSampleButton() {
       className="inline-flex h-11 items-center rounded-full border px-4 text-sm font-medium hover:bg-muted"
     >
       Bu örneği forma yükle
+    </button>
+  )
+}
+
+function ProfessionSelect({ value, onChange }: { value: string; onChange: (key: string) => void }) {
+  const id = useId()
+  return (
+    <div className="space-y-1.5 rounded-xl border border-dashed p-3">
+      <label htmlFor={id} className="block text-sm font-medium">Mesleğe göre hazır kalemler</label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cn(inputCls, 'appearance-auto')}>
+        <option value="">Meslek seç (isteğe bağlı)</option>
+        {PROFESSIONS.map((p) => (
+          <option key={p.key} value={p.key}>{p.name}</option>
+        ))}
+      </select>
+      <p className="text-xs text-muted-foreground">Seçince kalem adları ve birimleri gelir; fiyatlar boş kalır, kendi fiyatını yazarsın. Mevcut kalemlerin yerine geçer.</p>
+    </div>
+  )
+}
+
+/** Sayfadaki “Bu kalemleri forma yükle” düğmesi */
+export function LoadProfessionButton({ professionKey, name }: { professionKey: string; name: string }) {
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new CustomEvent(LOAD_PROFESSION_EVENT, { detail: professionKey }))}
+      className="inline-flex h-10 items-center rounded-full border px-4 text-sm font-medium hover:bg-muted"
+      aria-label={`${name} kalemlerini forma yükle`}
+    >
+      Forma yükle
     </button>
   )
 }

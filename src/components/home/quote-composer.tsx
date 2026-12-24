@@ -11,6 +11,7 @@ import { formatTrNumber, parseTrNumber } from '@/lib/money-tr'
 import { cn } from '@/lib/utils'
 import { track } from '@/components/site-tracker'
 import type { DemoHistoryOffer, DemoHistoryQuote } from '@/lib/demo-history-types'
+import { BUILTIN_TEMPLATES, isTemplateKey } from '@/lib/templates'
 
 const PreviewDialog = dynamic(() => import('./preview-dialog'), { ssr: false })
 
@@ -26,16 +27,13 @@ interface Row {
 
 type GeneratedOffer = DemoHistoryOffer
 
-type Design = 'modern' | 'classic'
+type Design = string
 type Phase = 'edit' | 'loading' | 'done'
 
-// Demo API'nin kabul ettiği (ücretsiz) şablonlar. İkinci şablon her zaman
-// API tarafında ×1,10 fiyatla üretilir.
-const DESIGNS: { id: Design; label: string }[] = [
-  { id: 'modern', label: 'Modern' },
-  { id: 'classic', label: 'Klasik' },
-]
-const DESIGN_LABEL: Record<string, string> = { modern: 'Modern', classic: 'Klasik' }
+// Sitedeki hazır şablonlar. Alternatif versiyon API tarafında ×1,10 fiyatla,
+// başka bir tasarımla üretilir. ?sablon=anahtar ile açılınca o tasarım seçili gelir.
+const DESIGNS: { id: Design; label: string }[] = BUILTIN_TEMPLATES.map((t) => ({ id: t.key, label: t.name }))
+const DESIGN_LABEL: Record<string, string> = Object.fromEntries(DESIGNS.map((d) => [d.id, d.label]))
 const VAT_OPTIONS = [20, 10, 1, 0]
 const DRAFT_KEY = 'bidix_demo_draft_v1'
 const MAX_STAMP_BYTES = 2 * 1024 * 1024
@@ -122,6 +120,9 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
   // ── Taslağı sakla / geri yükle (kayıt sayfasına gidip dönen kaybetmesin) ──
   useEffect(() => {
     if (fromHistory) return
+    // Şablon sayfasından gelen ?sablon=anahtar
+    const wanted = new URLSearchParams(window.location.search).get('sablon')
+    if (isTemplateKey(wanted)) setDesign(wanted)
     try {
       const raw = localStorage.getItem(DRAFT_KEY)
       if (raw) {
@@ -648,23 +649,20 @@ export function QuoteComposer({ initialQuote = null, onGenerated, onNew }: Compo
         <div className="sticky bottom-0 mt-5 rounded-b-2xl border-t bg-card/95 px-4 py-4 backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:px-6 md:static md:bg-card">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-              <div role="radiogroup" aria-label="Tasarım" className="inline-flex rounded-full border p-0.5">
-                {DESIGNS.map((d) => (
-                  <button
-                    key={d.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={design === d.id}
-                    onClick={() => setDesign(d.id)}
-                    className={cn(
-                      'h-8 rounded-full px-3.5 text-sm transition-colors',
-                      design === d.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    {d.label}
-                  </button>
-                ))}
-              </div>
+              <label className="inline-flex items-center gap-2 text-muted-foreground">
+                Tasarım
+                <select
+                  value={design}
+                  onChange={(e) => setDesign(e.target.value)}
+                  className="h-9 rounded-full border bg-background px-3 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
+                >
+                  {DESIGNS.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label className="inline-flex cursor-pointer select-none items-center gap-2 text-muted-foreground hover:text-foreground">
                 <input
                   type="checkbox"

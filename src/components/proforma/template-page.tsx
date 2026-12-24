@@ -9,7 +9,7 @@ export type Crumb = { name: string; href?: string }
 
 /** Proforma sayfalarının iskeleti: konum, başlık, içerik ve ilgili araçlar. */
 export function TemplatePage({ tool, crumbs, jsonLd, title, intro, children }: { tool: ToolInfo; crumbs: Crumb[]; jsonLd: object; title: string; intro: ReactNode; children: ReactNode }) {
-  const others = [...TOOLS.filter((t) => t.slug !== tool.slug && t.group === 'sablon'), ...TOOLS.filter((t) => ['kdv-hesaplama', 'indirim-hesaplama', 'pdf-birlestirme'].includes(t.slug))]
+  const others = [...TOOLS.filter((t) => t.slug !== tool.slug && t.group === 'sablon'), ...TOOLS.filter((t) => ['kdv-hesaplama', 'iskonto-hesaplama', 'pdf-birlestirme'].includes(t.slug))]
   const updated = new Date(TOOLS_UPDATED).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   return (
     <div className="flex min-h-dvh flex-col">
@@ -86,6 +86,19 @@ export const TEMPLATE_FILES = {
     { href: '/sablonlar/proforma-invoice-template.docx', label: 'Word (.docx)', note: 'İngilizce · düzenlenebilir', track: 'template_proforma_docx_en' },
     { href: '/sablonlar/proforma-invoice-template.xlsx', label: 'Excel (.xlsx)', note: 'İngilizce · formüllü', track: 'template_proforma_xlsx_en' },
     { href: '/sablonlar/proforma-invoice-template.pdf', label: 'PDF', note: 'İngilizce · elle doldurmak için', track: 'template_proforma_pdf_en' },
+  ],
+} satisfies Record<'tr' | 'en', TemplateFile[]>
+
+export const TEKLIF_FILES = {
+  tr: [
+    { href: '/sablonlar/fiyat-teklifi-ornegi.docx', label: 'Word (.docx)', note: 'Boş teklif formu · düzenlenebilir', track: 'template_teklif_docx_tr' },
+    { href: '/sablonlar/fiyat-teklifi-ornegi.xlsx', label: 'Excel (.xlsx)', note: 'Formüllü · KDV ve iskonto hesaplı', track: 'template_teklif_xlsx_tr' },
+    { href: '/sablonlar/fiyat-teklifi-ornegi.pdf', label: 'PDF', note: 'Yazdırıp elle doldurmak için', track: 'template_teklif_pdf_tr' },
+  ],
+  en: [
+    { href: '/sablonlar/price-quotation-template.docx', label: 'Word (.docx)', note: 'İngilizce · düzenlenebilir', track: 'template_teklif_docx_en' },
+    { href: '/sablonlar/price-quotation-template.xlsx', label: 'Excel (.xlsx)', note: 'İngilizce · formüllü', track: 'template_teklif_xlsx_en' },
+    { href: '/sablonlar/price-quotation-template.pdf', label: 'PDF', note: 'İngilizce · elle doldurmak için', track: 'template_teklif_pdf_en' },
   ],
 } satisfies Record<'tr' | 'en', TemplateFile[]>
 

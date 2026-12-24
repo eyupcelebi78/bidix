@@ -5,7 +5,7 @@ import { clientIp, demoServerSecret, newVisitorToken, readVisitorToken, setVisit
 import { parseProformaRequest } from '@/lib/proforma'
 import { proformaHtml } from '@/lib/proforma/html'
 
-// Proforma PDF'i: gönderilen bilgiler yalnızca PDF üretmek için kullanılır, hiçbir yere kaydedilmez.
+// Proforma fatura ve fiyat teklifi PDF'i: gönderilen bilgiler yalnızca PDF üretmek için kullanılır, hiçbir yere kaydedilmez.
 const MAX_BODY_BYTES = 2 * 1024 * 1024
 const MAX_CONCURRENT = 3
 let active = 0
@@ -17,8 +17,8 @@ const LIMIT_MESSAGES: Record<string, string> = {
   invalid: 'İstek doğrulanamadı, sayfayı yenileyip tekrar dene.',
 }
 
-function fileName(number: string, lang: 'tr' | 'en') {
-  const base = lang === 'tr' ? 'proforma-fatura' : 'proforma-invoice'
+function fileName(number: string, lang: 'tr' | 'en', kind: 'proforma' | 'teklif') {
+  const base = kind === 'teklif' ? (lang === 'tr' ? 'fiyat-teklifi' : 'price-quotation') : lang === 'tr' ? 'proforma-fatura' : 'proforma-invoice'
   const slug = number
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     const res = new NextResponse(new Uint8Array(pdf), {
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `attachment; filename="${fileName(parsed.doc.number, parsed.doc.lang)}"`,
+        'Content-Disposition': `attachment; filename="${fileName(parsed.doc.number, parsed.doc.lang, parsed.doc.kind ?? 'proforma')}"`,
         'Cache-Control': 'no-store',
       },
     })

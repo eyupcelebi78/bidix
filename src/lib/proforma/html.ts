@@ -1,4 +1,4 @@
-import { calcProforma, currencyLabel, formatAmount, formatDate, formatQty, LABELS, type ProformaDoc } from '.'
+import { calcProforma, currencyLabel, formatAmount, formatDate, formatQty, formatValidity, labelsFor, type ProformaDoc } from '.'
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
@@ -10,7 +10,7 @@ const text = (s: string) => esc(s.trim()).replace(/\r?\n/g, '<br>')
  * sayfada script yoktur. Boş satırlar (blankRows) boş şablon PDF'i için kullanılır.
  */
 export function proformaHtml(doc: ProformaDoc, opts: { blankRows?: number } = {}): string {
-  const L = LABELS[doc.lang]
+  const L = labelsFor(doc.kind, doc.lang)
   const blank = opts.blankRows ?? 0
   // Boş şablonda para birimi elle yazılır
   const cur = blank ? '' : currencyLabel(doc.currency, doc.lang)
@@ -62,13 +62,13 @@ export function proformaHtml(doc: ProformaDoc, opts: { blankRows?: number } = {}
       [L.bank, doc.bank],
       [L.notes, doc.notes],
     ] as const
-  ).filter(([, v]) => blank || v.trim())
+  ).filter(([k, v]) => (blank ? !(doc.kind === 'teklif' && k === L.delivery) : v.trim()))
 
   const meta = (
     [
       [L.number, esc(doc.number)],
       [L.date, formatDate(doc.date, doc.lang)],
-      [L.validity, esc(doc.validity)],
+      [L.validity, esc(formatValidity(doc.validity, doc.lang))],
     ] as const
   ).filter(([, v]) => blank || v)
 

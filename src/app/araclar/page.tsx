@@ -23,6 +23,7 @@ const ICONS: Record<string, typeof FileStack> = {
   'indirim-hesaplama': BadgePercent,
   'iskonto-hesaplama': Percent,
   'kar-marji-hesaplama': TrendingUp,
+  'fiyat-teklifi-ornegi': FileText,
   'proforma-fatura-ornegi': FileText,
   'proforma-fatura-ornegi-excel': FileSpreadsheet,
 }
@@ -41,7 +42,7 @@ const GROUPS: { id: ToolInfo['group']; title: string; text: string }[] = [
   {
     id: 'sablon',
     title: 'Şablonlar',
-    text: 'Proforma faturayı online doldurup PDF indir ya da Word ve formüllü Excel şablonunu ücretsiz al. Türkçe ve İngilizce.',
+    text: 'Fiyat teklifini ve proforma faturayı online doldurup PDF indir ya da Word ve formüllü Excel şablonunu ücretsiz al. Türkçe ve İngilizce.',
   },
 ]
 

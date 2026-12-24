@@ -57,6 +57,13 @@ export const TOOLS: ToolInfo[] = [
     group: 'hesap',
   },
   {
+    slug: 'fiyat-teklifi-ornegi',
+    name: 'Fiyat teklifi örneği',
+    short: 'Fiyat teklifini online doldurup PDF indir ya da boş Word ve formüllü Excel şablonunu al. Mesleğe göre hazır kalemler.',
+    path: '/fiyat-teklifi-ornegi',
+    group: 'sablon',
+  },
+  {
     slug: 'proforma-fatura-ornegi',
     name: 'Proforma fatura örneği',
     short: 'Proforma faturayı online doldurup PDF indir ya da boş Word, Excel ve PDF şablonunu al. Türkçe ve İngilizce.',

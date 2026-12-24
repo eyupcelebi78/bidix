@@ -17,3 +17,6 @@ export const BUILTIN_TEMPLATES: BuiltinTemplate[] = [
 export function getTemplateName(key: string): string {
   return BUILTIN_TEMPLATES.find((t) => t.key === key)?.name ?? key
 }
+
+export const TEMPLATE_KEYS = BUILTIN_TEMPLATES.map((t) => t.key)
+export const isTemplateKey = (key: unknown): key is string => typeof key === 'string' && TEMPLATE_KEYS.includes(key)
