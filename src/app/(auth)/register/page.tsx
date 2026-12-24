@@ -8,6 +8,7 @@ import { Check, Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { AuthField, AuthShell, authButtonClass, authErrorTr } from '@/components/auth/auth-shell'
 import { track } from '@/components/site-tracker'
+import { GoogleButton } from '@/components/auth/google-button'
 
 const BENEFITS = [
   'Firma bilgilerin ve logon her teklife otomatik gelir',
@@ -77,6 +78,7 @@ export default function RegisterPage() {
       subtitle="Tekliflerin firmanın logosu, kaşesi ve imzasıyla hazır olsun."
       aside={<Benefits />}
     >
+      <GoogleButton />
       <form onSubmit={handleRegister} className="space-y-4">
         <AuthField
           id="email"

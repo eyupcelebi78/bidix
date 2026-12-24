@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         // Panel, API ve müşteriye özel teklif linkleri aranmasın.
         disallow: [
           '/api/',
+          '/auth/',
           '/t/',
           '/dashboard',
           '/products',

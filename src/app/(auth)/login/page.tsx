@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { toast } from 'sonner'
@@ -8,12 +8,21 @@ import { Loader2 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import { AuthField, AuthShell, authButtonClass, authErrorTr } from '@/components/auth/auth-shell'
 import { track } from '@/components/site-tracker'
+import { GoogleButton } from '@/components/auth/google-button'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const router = useRouter()
+
+  // Google girişinden hata ile dönüldüyse bildir.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('hata') !== 'google') return
+    // Bildirim alanı hazır olsun diye bir sonraki turda göster.
+    const t = setTimeout(() => toast.error('Google ile giriş tamamlanamadı. Lütfen tekrar dene.'), 0)
+    return () => clearTimeout(t)
+  }, [])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -35,6 +44,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell title="Tekrar hoş geldin" subtitle="Tekliflerine ve firma bilgilerine ulaşmak için giriş yap.">
+      <GoogleButton />
       <form onSubmit={handleLogin} className="space-y-4">
         <AuthField
           id="email"
