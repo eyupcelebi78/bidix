@@ -42,6 +42,7 @@ export function SiteFooter() {
           <Link href="/rehber" className="hover:text-foreground">Rehber</Link>
           <Link href="/araclar" className="hover:text-foreground">Ücretsiz araçlar</Link>
           <Link href="/register" className="hover:text-foreground">Kaydol</Link>
+          <Link href="/gizlilik" className="hover:text-foreground">Gizlilik</Link>
         </nav>
       </div>
     </footer>
