@@ -15,6 +15,9 @@ describe('isBot', () => {
   it('bilinen robotlar ve boş UA', () => {
     expect(isBot('facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)')).toBe(true)
     expect(isBot('')).toBe(true)
+    expect(isBot('Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')).toBe(true)
+    expect(isBot('Mozilla/5.0 (compatible; GoogleOther)')).toBe(true)
+    expect(isBot('Mozilla/5.0 (compatible; Google-InspectionTool/1.0;)')).toBe(true)
     expect(isBot('Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 360.0')).toBe(false)
   })
 })

@@ -1,6 +1,6 @@
 // Sunucu tarafında ham istek bilgisinden anonim, kaba sınıflar çıkarır.
 
-const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp\/|telegrambot|curl|wget|python|axios|node-fetch|go-http|java\/|monitor|uptime/i
+const BOT = /bot|crawl|googleother|google-inspectiontool|google-read-aloud|google-safety|feedfetcher|mediapartners|apis-google|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|whatsapp\/|telegrambot|curl|wget|python|axios|node-fetch|go-http|java\/|monitor|uptime/i
 
 export function isBot(ua: string) {
   return !ua || BOT.test(ua)
