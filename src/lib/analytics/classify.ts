@@ -6,6 +6,35 @@ export function isBot(ua: string) {
   return !ua || BOT.test(ua)
 }
 
+// Meta'nın (Facebook, Instagram, WhatsApp) IPv4 blokları (AS32934). Gönderideki bağlantıyı kontrol eden
+// sunucuları normal Chrome gibi görünür; bu adreslerden gelen sayfa görüntülemeleri ziyaretçi değildir.
+const META_V4 = [
+  '31.13.24.0/21', '31.13.64.0/18', '45.64.40.0/22', '57.141.0.0/16', '57.144.0.0/14', '66.220.144.0/20', '69.63.176.0/20',
+  '69.171.224.0/19', '74.119.76.0/22', '102.132.96.0/20', '103.4.96.0/22', '129.134.0.0/16', '147.75.208.0/20',
+  '157.240.0.0/16', '163.70.128.0/17', '163.77.128.0/17', '173.252.64.0/18', '179.60.192.0/22', '185.60.216.0/22',
+  '185.89.216.0/22', '199.201.64.0/22', '204.15.20.0/22',
+].map((c) => {
+  const [ip, bits] = c.split('/')
+  return [ipv4ToInt(ip)!, Number(bits)] as const
+})
+
+function ipv4ToInt(ip: string): number | null {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip.replace(/^::ffff:/i, ''))
+  if (!m) return null
+  const parts = m.slice(1).map(Number)
+  if (parts.some((n) => n > 255)) return null
+  return ((parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]) >>> 0
+}
+
+/** Meta (Facebook/Instagram) sunucusu mu? IPv6'da 2a03:2880::/32. */
+export function isMetaIp(ip: string) {
+  const v = ip.trim().toLowerCase()
+  if (v.startsWith('2a03:2880:')) return true
+  const n = ipv4ToInt(v)
+  if (n == null) return false
+  return META_V4.some(([base, bits]) => bits === 0 || (n >>> (32 - bits)) === (base >>> (32 - bits)))
+}
+
 export function deviceOf(ua: string): 'mobile' | 'tablet' | 'desktop' {
   if (/iPad|Tablet|PlayBook|Silk|(Android(?!.*Mobile))/i.test(ua)) return 'tablet'
   if (/Mobi|iPhone|iPod|Android|Opera Mini|IEMobile/i.test(ua)) return 'mobile'

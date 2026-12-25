@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
-import { browserOf, deviceOf, isBot, isExcludedPath, normalizePath, sourceOf } from '@/lib/analytics/classify'
+import { browserOf, deviceOf, isBot, isExcludedPath, isMetaIp, normalizePath, sourceOf } from '@/lib/analytics/classify'
 
 // Çerezsiz anonim istatistik toplayıcı. IP ve tarayıcı bilgisi veritabanında yalnızca
 // günlük tuzla özetlenip ziyaretçi kodu yapılır; kendileri saklanmaz.
@@ -33,6 +33,7 @@ export async function POST(req: Request) {
   const ownHost = req.headers.get('x-forwarded-host') ?? url.host
   const params = new URLSearchParams(typeof b.q === 'string' ? b.q.slice(0, 500) : '')
   const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || req.headers.get('x-real-ip') || ''
+  if (isMetaIp(ip)) return new Response(null, { status: 204 })
   const country = (req.headers.get('cf-ipcountry') ?? req.headers.get('x-vercel-ip-country') ?? '').toUpperCase()
   const loggedIn = /(^|;\s*)sb-[^=]+-auth-token(\.0)?=/.test(req.headers.get('cookie') ?? '')
 

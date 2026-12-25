@@ -5,13 +5,13 @@ export const dynamic = 'force-dynamic'
 
 const RANGES = [7, 30, 90] as const
 
-export default async function StatsPage({ searchParams }: { searchParams: Promise<{ gun?: string }> }) {
+export default async function StatsPage({ searchParams }: { searchParams: Promise<{ gun?: string; hepsi?: string }> }) {
   const supabase = await getAdminClient()
   if (!supabase) return <NotAllowed />
-  const { gun } = await searchParams
+  const { gun, hepsi } = await searchParams
   const days = RANGES.find((d) => String(d) === gun) ?? 30
 
-  const { data, error } = await supabase.rpc('analytics_summary', { p_days: days })
+  const { data, error } = await supabase.rpc('analytics_summary', { p_days: days, p_all: hepsi === '1' })
 
   return (
     <div className="space-y-6">

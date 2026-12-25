@@ -11,6 +11,9 @@ type Row<K extends string> = Record<K, string> & Record<string, number | string 
 export type Stats = {
   days: number
   live: number
+  /** Robot şüphesiyle ayıklanan ziyaretçi sayısı (tek sayfa, etkileşimsiz) */
+  filtered?: number
+  all?: boolean
   totals: { visitors: number; pageviews: number; prev_visitors: number; prev_pageviews: number }
   sessions: { sessions: number; prev_sessions: number; pages_per_session: number | null; bounce: number | null; avg_secs: number | null }
   daily: { day: string; visitors: number; pageviews: number }[]
@@ -214,7 +217,7 @@ export function StatsView({ stats, days, ranges }: { stats: Stats; days: number;
           {ranges.map((d) => (
             <Link
               key={d}
-              href={`/istatistik?gun=${d}`}
+              href={`/istatistik?gun=${d}${stats.all ? '&hepsi=1' : ''}`}
               className={cn('rounded-full px-4 py-1.5 text-sm transition-colors', d === days ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
             >
               Son {d} gün
@@ -229,6 +232,30 @@ export function StatsView({ stats, days, ranges }: { stats: Stats; days: number;
           Şu an sitede: <b className="tabular-nums">{stats.live}</b>
         </div>
       </div>
+
+      <p className="rounded-xl border bg-card px-4 py-2.5 text-sm text-muted-foreground">
+        {stats.all ? (
+          <>
+            Robotlar dahil tüm kayıtlar gösteriliyor.{' '}
+            <Link href={`/istatistik?gun=${days}`} className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+              Yalnızca gerçek ziyaretçiler
+            </Link>
+          </>
+        ) : (
+          <>
+            Yalnızca gerçek ziyaretçiler sayılıyor (sayfayı kaydıran, dokunan, 15 sn kalan ya da birden fazla sayfa gezen).{' '}
+            {stats.filtered ? (
+              <>
+                <b className="text-foreground tabular-nums">{nf.format(stats.filtered)}</b> robot şüpheli ziyaret ayıklandı (Instagram/Facebook bağlantı
+                kontrolleri gibi).{' '}
+              </>
+            ) : null}
+            <Link href={`/istatistik?gun=${days}&hepsi=1`} className="font-medium text-emerald-700 hover:underline dark:text-emerald-400">
+              Tümünü göster
+            </Link>
+          </>
+        )}
+      </p>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="Tekil ziyaretçi" value={nf.format(t.visitors)} sub={<Delta now={t.visitors} prev={t.prev_visitors} />} hint="Her gün ayrı sayılır: aynı kişi 3 farklı gün gelirse 3 ziyaretçi olur." />
